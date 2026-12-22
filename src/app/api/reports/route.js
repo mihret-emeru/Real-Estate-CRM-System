@@ -6,10 +6,13 @@ import Lead from "@/models/Lead";
 import User from "@/models/User";
 import Payment from "@/models/Payment";
 import Contract from "@/models/Contract";
+import { getUsdToEtbRate } from "@/lib/exchangeRate";
 
 export async function GET(request) {
   try {
     await connectDB();
+    const exchangeRateData = await getUsdToEtbRate();
+    const currentRate = Number(exchangeRateData?.rate) || 1;
 
     const { searchParams } = new URL(request.url);
 
@@ -53,13 +56,13 @@ export async function GET(request) {
         return await generateLeadReport(start, end);
 
       case "agent-performance":
-        return await generateAgentPerformanceReport(start, end);
+        return await generateAgentPerformanceReport(start, end, currentRate);
 
       case "sales":
-        return await generateSalesReport(start, end);
+        return await generateSalesReport(start, end, currentRate);
 
       case "payments":
-        return await generatePaymentReport(start, end);
+        return await generatePaymentReport(start, end, currentRate);
 
       default:
         return NextResponse.json(
@@ -81,6 +84,21 @@ export async function GET(request) {
       { status: 500 },
     );
   }
+}
+
+/* ================================
+   CURRENCY CONVERSION
+================================ */
+
+function getAmountInETB(amount, contract, property, currentRate) {
+  const currency = String(
+    contract?.currency || property?.currency || "ETB",
+  ).toUpperCase();
+
+  const rate =
+    currency === "USD" ? Number(contract?.exchangeRateToETB || currentRate) : 1;
+
+  return (Number(amount) || 0) * rate;
 }
 
 /* ================================
@@ -467,7 +485,7 @@ async function generateLeadReport(start, end) {
    AGENT PERFORMANCE REPORT
 ================================ */
 
-async function generateAgentPerformanceReport(start, end) {
+async function generateAgentPerformanceReport(start, end, currentRate = 1) {
   const agents = await User.find({
     role: "agent",
   }).select("name email phone");
@@ -495,10 +513,12 @@ async function generateAgentPerformanceReport(start, end) {
     status: {
       $in: ["signed", "completed"],
     },
-  }).populate({
-    path: "property",
-    select: "assignedAgent",
-  });
+  })
+    .populate({
+      path: "property",
+      select: "assignedAgent currency",
+    })
+    .lean();
 
   // ==========================================
   // CALCULATE AGENT PERFORMANCE
@@ -531,7 +551,14 @@ async function generateAgentPerformanceReport(start, end) {
     // ------------------------------------------
 
     const revenue = agentSales.reduce(
-      (total, contract) => total + (Number(contract.salePrice) || 0),
+      (total, contract) =>
+        total +
+        getAmountInETB(
+          contract.salePrice,
+          contract,
+          contract.property,
+          currentRate,
+        ),
       0,
     );
 
@@ -650,7 +677,7 @@ async function generateAgentPerformanceReport(start, end) {
    SALES REPORT
 ================================ */
 
-async function generateSalesReport(start, end) {
+async function generateSalesReport(start, end, currentRate = 1) {
   const contracts = await Contract.find({
     createdAt: {
       $gte: start,
@@ -659,24 +686,45 @@ async function generateSalesReport(start, end) {
   })
     .populate("client", "name email")
     .populate("lead", "fullName email phone status")
-    .populate("property", "title propertyType")
+    .populate("property", "title propertyType currency")
     .populate("manager", "name email")
     .sort({ createdAt: -1 });
 
   const totalSales = contracts.length;
 
   const totalSalesValue = contracts.reduce(
-    (total, contract) => total + (Number(contract.salePrice) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.salePrice,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
   const downPayments = contracts.reduce(
-    (total, contract) => total + (Number(contract.downPayment) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.downPayment,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
   const remainingBalance = contracts.reduce(
-    (total, contract) => total + (Number(contract.remainingBalance) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.remainingBalance,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
@@ -710,11 +758,28 @@ async function generateSalesReport(start, end) {
     property: contract.property,
     manager: contract.manager,
 
-    salePrice: Number(contract.salePrice) || 0,
+    currency: "ETB",
 
-    downPayment: Number(contract.downPayment) || 0,
+    salePrice: getAmountInETB(
+      contract.salePrice,
+      contract,
+      contract.property,
+      currentRate,
+    ),
 
-    remainingBalance: Number(contract.remainingBalance) || 0,
+    downPayment: getAmountInETB(
+      contract.downPayment,
+      contract,
+      contract.property,
+      currentRate,
+    ),
+
+    remainingBalance: getAmountInETB(
+      contract.remainingBalance,
+      contract,
+      contract.property,
+      currentRate,
+    ),
   }));
 
   return NextResponse.json({
@@ -824,7 +889,7 @@ async function generateSalesReport(start, end) {
    PAYMENT REPORT
 ================================ */
 
-async function generatePaymentReport(start, end) {
+async function generatePaymentReport(start, end, currentRate = 1) {
   const payments = await Payment.find({
     dueDate: {
       $gte: start,
@@ -832,18 +897,33 @@ async function generatePaymentReport(start, end) {
     },
   })
     .populate("client", "name email")
-    .populate("property", "title")
+    .populate("property", "title currency")
+    .populate("contract", "currency exchangeRateToETB exchangeRateDate")
     .sort({ createdAt: -1 });
 
   const totalPayments = payments.length;
 
   const expectedAmount = payments.reduce(
-    (total, payment) => total + (Number(payment.expectedAmount) || 0),
+    (total, payment) =>
+      total +
+      getAmountInETB(
+        payment.expectedAmount,
+        payment.contract,
+        payment.property,
+        currentRate,
+      ),
     0,
   );
 
   const paidAmount = payments.reduce(
-    (total, payment) => total + (Number(payment.paidAmount) || 0),
+    (total, payment) =>
+      total +
+      getAmountInETB(
+        payment.paidAmount,
+        payment.contract,
+        payment.property,
+        currentRate,
+      ),
     0,
   );
 
@@ -971,6 +1051,22 @@ async function generatePaymentReport(start, end) {
 
           client: payment.client,
           property: payment.property,
+
+          currency: "ETB",
+
+          expectedAmount: getAmountInETB(
+            payment.expectedAmount,
+            payment.contract,
+            payment.property,
+            currentRate,
+          ),
+
+          paidAmount: getAmountInETB(
+            payment.paidAmount,
+            payment.contract,
+            payment.property,
+            currentRate,
+          ),
 
           paymentStatus: isOverdue ? "overdue" : payment.paymentStatus,
         };

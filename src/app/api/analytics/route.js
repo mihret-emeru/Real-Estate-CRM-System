@@ -5,10 +5,13 @@ import Property from "@/models/Property";
 import Lead from "@/models/Lead";
 import Payment from "@/models/Payment";
 import Contract from "@/models/Contract";
+import { getUsdToEtbRate } from "@/lib/exchangeRate";
 
 export async function GET(request) {
   try {
     await connectDB();
+    const exchangeRateData = await getUsdToEtbRate();
+    const currentRate = Number(exchangeRateData?.rate) || 1;
 
     const { searchParams } = new URL(request.url);
 
@@ -34,7 +37,7 @@ export async function GET(request) {
       );
     }
 
-    const kpis = buildKpis(currentData, comparisonData);
+    const kpis = buildKpis(currentData, comparisonData, currentRate);
 
     return NextResponse.json({
       success: true,
@@ -50,11 +53,23 @@ export async function GET(request) {
 
         leads: buildLeadAnalytics(currentData, period, start, end),
 
-        sales: buildSalesAnalytics(currentData, period, start, end),
+        sales: buildSalesAnalytics(
+          currentData,
+          period,
+          start,
+          end,
+          currentRate,
+        ),
 
         properties: buildPropertyAnalytics(currentData),
 
-        payments: buildPaymentAnalytics(currentData, period, start, end),
+        payments: buildPaymentAnalytics(
+          currentData,
+          period,
+          start,
+          end,
+          currentRate,
+        ),
       },
     });
   } catch (error) {
@@ -194,9 +209,12 @@ async function getAnalyticsData(start, end) {
       .populate("interestedProperty", "title propertyType")
       .lean(),
 
-    Contract.find(dateFilter).lean(),
+    Contract.find(dateFilter).populate("property", "currency").lean(),
 
-    Payment.find(dateFilter).lean(),
+    Payment.find(dateFilter)
+      .populate("contract", "currency exchangeRateToETB exchangeRateDate")
+      .populate("property", "currency")
+      .lean(),
   ]);
 
   return {
@@ -208,10 +226,25 @@ async function getAnalyticsData(start, end) {
 }
 
 /* =====================================================
+   CURRENCY CONVERSION
+===================================================== */
+
+function getAmountInETB(amount, contract, property, currentRate) {
+  const currency = String(
+    contract?.currency || property?.currency || "ETB",
+  ).toUpperCase();
+
+  const rate =
+    currency === "USD" ? Number(contract?.exchangeRateToETB || currentRate) : 1;
+
+  return (Number(amount) || 0) * rate;
+}
+
+/* =====================================================
    KPI
 ===================================================== */
 
-function buildKpis(current, previous) {
+function buildKpis(current, previous, currentRate = 1) {
   const currentSalesContracts = current.contracts.filter(
     (contract) =>
       contract.status === "signed" || contract.status === "completed",
@@ -223,7 +256,14 @@ function buildKpis(current, previous) {
     sales: currentSalesContracts.length,
 
     revenue: currentSalesContracts.reduce(
-      (total, contract) => total + (Number(contract.salePrice) || 0),
+      (total, contract) =>
+        total +
+        getAmountInETB(
+          contract.salePrice,
+          contract,
+          contract.property,
+          currentRate,
+        ),
       0,
     ),
 
@@ -236,11 +276,25 @@ function buildKpis(current, previous) {
             contract.status === "signed" || contract.status === "completed",
         )
         .reduce(
-          (total, contract) => total + (Number(contract.downPayment) || 0),
+          (total, contract) =>
+            total +
+            getAmountInETB(
+              contract.downPayment,
+              contract,
+              contract.property,
+              currentRate,
+            ),
           0,
         ) +
       current.payments.reduce(
-        (total, payment) => total + (Number(payment.paidAmount) || 0),
+        (total, payment) =>
+          total +
+          getAmountInETB(
+            payment.paidAmount,
+            payment.contract,
+            payment.property,
+            currentRate,
+          ),
         0,
       ),
   };
@@ -259,7 +313,14 @@ function buildKpis(current, previous) {
       sales: previousSalesContracts.length,
 
       revenue: previousSalesContracts.reduce(
-        (total, contract) => total + (Number(contract.salePrice) || 0),
+        (total, contract) =>
+          total +
+          getAmountInETB(
+            contract.salePrice,
+            contract,
+            contract.property,
+            currentRate,
+          ),
         0,
       ),
 
@@ -272,11 +333,25 @@ function buildKpis(current, previous) {
               contract.status === "signed" || contract.status === "completed",
           )
           .reduce(
-            (total, contract) => total + (Number(contract.downPayment) || 0),
+            (total, contract) =>
+              total +
+              getAmountInETB(
+                contract.downPayment,
+                contract,
+                contract.property,
+                currentRate,
+              ),
             0,
           ) +
         previous.payments.reduce(
-          (total, payment) => total + (Number(payment.paidAmount) || 0),
+          (total, payment) =>
+            total +
+            getAmountInETB(
+              payment.paidAmount,
+              payment.contract,
+              payment.property,
+              currentRate,
+            ),
           0,
         ),
     };
@@ -470,14 +545,21 @@ function buildLeadOverTime(leads, period, start, end) {
    SALES ANALYTICS
 ===================================================== */
 
-function buildSalesAnalytics(data, period, start, end) {
+function buildSalesAnalytics(data, period, start, end, currentRate = 1) {
   const signedContracts = data.contracts.filter(
     (contract) =>
       contract.status === "signed" || contract.status === "completed",
   );
 
   const revenue = signedContracts.reduce(
-    (total, contract) => total + (Number(contract.salePrice) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.salePrice,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
@@ -486,10 +568,16 @@ function buildSalesAnalytics(data, period, start, end) {
 
     revenue,
 
-    overTime: buildSalesOverTime(signedContracts, period, start, end),
+    overTime: buildSalesOverTime(
+      signedContracts,
+      period,
+      start,
+      end,
+      currentRate,
+    ),
   };
 }
-function buildSalesOverTime(contracts, period, start, end) {
+function buildSalesOverTime(contracts, period, start, end, currentRate = 1) {
   const salesBuckets = {};
   const valueBuckets = {};
 
@@ -500,7 +588,12 @@ function buildSalesOverTime(contracts, period, start, end) {
   contracts.forEach((contract) => {
     const date = new Date(contract.createdAt);
 
-    const value = Number(contract.salePrice) || 0;
+    const value = getAmountInETB(
+      contract.salePrice,
+      contract,
+      contract.property,
+      currentRate,
+    );
 
     let key;
 
@@ -609,8 +702,7 @@ function buildPropertyAnalytics(data) {
 /* =====================================================
    PAYMENT ANALYTICS
 ===================================================== */
-
-function buildPaymentAnalytics(data, period, start, end) {
+function buildPaymentAnalytics(data, period, start, end, currentRate = 1) {
   const statusCounts = {
     pending: 0,
     pending_verification: 0,
@@ -639,7 +731,14 @@ function buildPaymentAnalytics(data, period, start, end) {
   });
 
   const totalCollected = data.payments.reduce(
-    (total, payment) => total + (Number(payment.paidAmount) || 0),
+    (total, payment) =>
+      total +
+      getAmountInETB(
+        payment.paidAmount,
+        payment.contract,
+        payment.property,
+        currentRate,
+      ),
     0,
   );
 
@@ -647,11 +746,17 @@ function buildPaymentAnalytics(data, period, start, end) {
     statusCounts,
     totalCollected,
 
-    overTime: buildPaymentsOverTime(data.payments, period, start, end),
+    overTime: buildPaymentsOverTime(
+      data.payments,
+      period,
+      start,
+      end,
+      currentRate,
+    ),
   };
 }
 
-function buildPaymentsOverTime(payments, period, start, end) {
+function buildPaymentsOverTime(payments, period, start, end, currentRate = 1) {
   const buckets = {};
 
   const useHourly = period === "today";
@@ -661,7 +766,12 @@ function buildPaymentsOverTime(payments, period, start, end) {
   payments.forEach((payment) => {
     const date = new Date(payment.createdAt);
 
-    const amount = Number(payment.paidAmount) || 0;
+    const amount = getAmountInETB(
+      payment.paidAmount,
+      payment.contract,
+      payment.property,
+      currentRate,
+    );
 
     let key;
 

@@ -5,42 +5,49 @@ import Property from "@/models/Property";
 import Lead from "@/models/Lead";
 import Payment from "@/models/Payment";
 import Contract from "@/models/Contract";
+import { getUsdToEtbRate } from "@/lib/exchangeRate";
 
 export async function GET() {
   try {
     await connectDB();
 
+    const exchangeRateData = await getUsdToEtbRate();
+    const currentRate = Number(exchangeRateData?.rate) || 1;
     /*
      * Fetch the current CRM data in parallel.
      *
      * The Manager Dashboard is a business snapshot,
      * so we are not applying the Analytics date filters here.
      */
+
     const [properties, leads, contracts, payments] = await Promise.all([
       Property.find().lean(),
 
       Lead.find().populate("interestedProperty", "title propertyType").lean(),
 
-      Contract.find().populate("property", "title propertyType").lean(),
+      Contract.find()
+        .populate("property", "title propertyType currency")
+        .lean(),
 
-      Payment.find().populate("contract", "salePrice").lean(),
+      Payment.find()
+        .populate(
+          "contract",
+          "salePrice currency exchangeRateToETB exchangeRateDate",
+        )
+        .populate("property", "currency")
+        .lean(),
     ]);
 
     const data = {
-      kpis: buildKpis({
-        properties,
-        leads,
-        contracts,
-        payments,
-      }),
+      kpis: buildKpis({ properties, leads, contracts, payments, currentRate }),
 
-      sales: buildSalesAnalytics(contracts),
+      sales: buildSalesAnalytics(contracts, currentRate),
 
       leads: buildLeadAnalytics(leads),
 
       properties: buildPropertyAnalytics(properties),
 
-      payments: buildPaymentAnalytics(payments, contracts),
+      payments: buildPaymentAnalytics(payments, contracts, currentRate),
 
       needsAttention: buildNeedsAttention({
         leads,
@@ -67,6 +74,21 @@ export async function GET() {
 }
 
 /* =====================================================
+   CURRENCY CONVERSION
+===================================================== */
+
+function getAmountInETB(amount, contract, property, currentRate) {
+  const currency = String(
+    contract?.currency || property?.currency || "ETB",
+  ).toUpperCase();
+
+  const rate =
+    currency === "USD" ? Number(contract?.exchangeRateToETB || currentRate) : 1;
+
+  return (Number(amount) || 0) * rate;
+}
+
+/* =====================================================
    KPI
 ===================================================== */
 
@@ -75,6 +97,7 @@ function buildKpis({
   leads = [],
   contracts = [],
   payments = [],
+  currentRate = 1,
 }) {
   const signedOrCompletedContracts = contracts.filter(
     (contract) =>
@@ -84,17 +107,38 @@ function buildKpis({
   const totalSales = signedOrCompletedContracts.length;
 
   const revenue = signedOrCompletedContracts.reduce(
-    (total, contract) => total + (Number(contract.salePrice) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.salePrice,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
   const downPaymentsCollected = signedOrCompletedContracts.reduce(
-    (total, contract) => total + (Number(contract.downPayment) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.downPayment,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
   const installmentPaymentsCollected = payments.reduce(
-    (total, payment) => total + (Number(payment.paidAmount) || 0),
+    (total, payment) =>
+      total +
+      getAmountInETB(
+        payment.paidAmount,
+        payment.contract,
+        payment.property,
+        currentRate,
+      ),
     0,
   );
 
@@ -143,14 +187,21 @@ function buildKpis({
    SALES
 ===================================================== */
 
-function buildSalesAnalytics(contracts) {
+function buildSalesAnalytics(contracts, currentRate = 1) {
   const signedContracts = contracts.filter(
     (contract) =>
       contract.status === "signed" || contract.status === "completed",
   );
 
   const revenue = signedContracts.reduce(
-    (total, contract) => total + (Number(contract.salePrice) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.salePrice,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
@@ -267,8 +318,7 @@ function buildPropertyAnalytics(properties) {
 /* =====================================================
    PAYMENTS
 ===================================================== */
-
-function buildPaymentAnalytics(payments, contracts) {
+function buildPaymentAnalytics(payments, contracts, currentRate = 1) {
   const statusCounts = {
     pending: 0,
     pending_verification: 0,
@@ -306,12 +356,26 @@ function buildPaymentAnalytics(payments, contracts) {
   );
 
   const downPaymentsCollected = soldContracts.reduce(
-    (total, contract) => total + (Number(contract.downPayment) || 0),
+    (total, contract) =>
+      total +
+      getAmountInETB(
+        contract.downPayment,
+        contract,
+        contract.property,
+        currentRate,
+      ),
     0,
   );
 
   const installmentPaymentsCollected = payments.reduce(
-    (total, payment) => total + (Number(payment.paidAmount) || 0),
+    (total, payment) =>
+      total +
+      getAmountInETB(
+        payment.paidAmount,
+        payment.contract,
+        payment.property,
+        currentRate,
+      ),
     0,
   );
 
