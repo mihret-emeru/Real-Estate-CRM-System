@@ -39,6 +39,10 @@ export default function AdminGeneralSettingsPage() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
+  const [exchangeRate, setExchangeRate] = useState(null);
+  const [rateLoading, setRateLoading] = useState(true);
+  const [rateError, setRateError] = useState("");
+
   async function fetchSettings() {
     try {
       setLoading(true);
@@ -80,6 +84,7 @@ export default function AdminGeneralSettingsPage() {
 
   useEffect(() => {
     fetchSettings();
+    fetchExchangeRate();
   }, []);
 
   function handleChange(event) {
@@ -92,6 +97,31 @@ export default function AdminGeneralSettingsPage() {
 
     setSaved(false);
     setError("");
+  }
+
+  async function fetchExchangeRate() {
+    try {
+      setRateLoading(true);
+      setRateError("");
+
+      const response = await fetch("/api/admin/exchange-rate", {
+        method: "GET",
+        cache: "no-store",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to load exchange rate.");
+      }
+
+      setExchangeRate(data.data);
+    } catch (error) {
+      console.error("Exchange rate fetch error:", error);
+      setRateError(error.message || "Unable to load exchange rate.");
+    } finally {
+      setRateLoading(false);
+    }
   }
 
   async function handleSubmit(event) {
@@ -375,6 +405,73 @@ export default function AdminGeneralSettingsPage() {
                   },
                 ]}
               />
+            </div>
+          </div>
+        </section>
+
+        <section className="admin-settings-general-section">
+          <div className="admin-settings-general-section-header">
+            <span>Currency Exchange</span>
+
+            <h2>USD to ETB Exchange Rate</h2>
+
+            <p>
+              Automatically updated using the National Bank of Ethiopia
+              weighted-average reference rate.
+            </p>
+          </div>
+
+          <div className="admin-settings-general-grid">
+            <div className="admin-settings-general-field full">
+              <label>Current Reference Rate</label>
+
+              {rateLoading ? (
+                <p>Loading exchange rate...</p>
+              ) : rateError ? (
+                <p>{rateError}</p>
+              ) : exchangeRate ? (
+                <>
+                  <h2>
+                    1 USD ={" "}
+                    {Number(exchangeRate.rate).toLocaleString("en-US", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 4,
+                    })}{" "}
+                    ETB
+                  </h2>
+
+                  <p>
+                    Rate date:{" "}
+                    {exchangeRate.rateDate
+                      ? new Date(exchangeRate.rateDate).toLocaleDateString(
+                          "en-GB",
+                        )
+                      : "Unavailable"}
+                  </p>
+
+                  <p>
+                    Last updated:{" "}
+                    {exchangeRate.updatedAt
+                      ? new Date(exchangeRate.updatedAt).toLocaleString("en-GB")
+                      : "Unavailable"}
+                  </p>
+
+                  <p>Source: {exchangeRate.source}</p>
+
+                  {exchangeRate.warning && <p>{exchangeRate.warning}</p>}
+                </>
+              ) : (
+                <p>Exchange rate unavailable.</p>
+              )}
+
+              <button
+                type="button"
+                className="refresh-exchange-rate-btn"
+                onClick={fetchExchangeRate}
+                disabled={rateLoading}
+              >
+                {rateLoading ? "Refreshing..." : "↻ Refresh Exchange Rate"}
+              </button>
             </div>
           </div>
         </section>

@@ -6,9 +6,18 @@ import ContractDocument from "./ContractDocument";
 import "@/styles/contract-details.css";
 
 export default function ContractDetails({ contract, setContract }) {
+  // Use the contract currency, falling back to the property's currency.
+  const currency = contract.currency || contract.property?.currency || "ETB";
+
+  const formatAmount = (amount) =>
+    `${Number(amount || 0).toLocaleString("en-US", {
+      maximumFractionDigits: 2,
+    })} ${currency}`;
+
   return (
     <div className="contract-details">
       <h1>Contract Details</h1>
+
       <InfoCard title="Customer Information">
         {contract.client ? (
           <>
@@ -59,25 +68,22 @@ export default function ContractDetails({ contract, setContract }) {
         </p>
 
         <p>
-          <strong>Price:</strong>{" "}
-          {Number(contract.property?.price).toLocaleString()} ETB
+          <strong>Price:</strong> {formatAmount(contract.property?.price)}
         </p>
       </InfoCard>
 
       <InfoCard title="Financial Summary">
         <p>
-          <strong>Sale Price:</strong>{" "}
-          {Number(contract.salePrice).toLocaleString()} ETB
+          <strong>Sale Price:</strong> {formatAmount(contract.salePrice)}
         </p>
 
         <p>
-          <strong>Down Payment:</strong>{" "}
-          {Number(contract.downPayment).toLocaleString()} ETB
+          <strong>Down Payment:</strong> {formatAmount(contract.downPayment)}
         </p>
 
         <p>
           <strong>Remaining Balance:</strong>{" "}
-          {Number(contract.remainingBalance).toLocaleString()} ETB
+          {formatAmount(contract.remainingBalance)}
         </p>
 
         <p>
@@ -93,7 +99,10 @@ export default function ContractDetails({ contract, setContract }) {
         </p>
       </InfoCard>
 
-      <PaymentScheduleTable schedule={contract.paymentSchedule} />
+      <PaymentScheduleTable
+        schedule={contract.paymentSchedule}
+        currency={currency}
+      />
 
       {/* Handles both generated & uploaded */}
       <ContractDocument contract={contract} onUpdate={setContract} />

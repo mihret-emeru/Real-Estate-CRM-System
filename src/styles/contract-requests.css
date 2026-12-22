@@ -245,3 +245,34 @@
     gap: 12px;
   }
 }
+
+/* View Details Button */
+.manager-contract-request-view-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  background: #526f5b;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #526f5b;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.manager-contract-request-view-button:hover {
+  background: #3f5948;
+  border-color: #3f5948;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(45, 70, 52, 0.18);
+}
+
+.manager-contract-request-view-button:focus-visible {
+  outline: 3px solid rgba(82, 111, 91, 0.3);
+  outline-offset: 3px;
+}

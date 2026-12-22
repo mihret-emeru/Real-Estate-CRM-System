@@ -163,3 +163,7 @@
 
   color: #6b7280;
 }
+.timeline-icon.favorite_property {
+  background: #c45b68;
+  color: #ffffff;
+}

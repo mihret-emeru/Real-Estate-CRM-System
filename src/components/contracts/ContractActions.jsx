@@ -60,10 +60,9 @@ export default function ContractActions({ contract, onDelete }) {
       {/* Uploaded Contract */}
       {contract.contractType === "uploaded" && contract.document?.fileUrl && (
         <a
-          href={contract.document.fileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={`/api/contracts/${contract._id}/uploaded-download`}
           className="contract-download-btn"
+          title="Download Contract"
         >
           <FaDownload />
         </a>

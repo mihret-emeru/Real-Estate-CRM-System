@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FaDownload } from "react-icons/fa";
 import "@/styles/contract-document.css";
 
 export default function ContractDocument({ contract }) {
@@ -30,11 +31,11 @@ export default function ContractDocument({ contract }) {
         </Link>
 
         <a
-          href={contract.document.fileUrl}
-          download={contract.document.fileName}
+          href={`/api/contracts/${contract._id}/uploaded-download`}
           className="download-document-btn"
         >
-          Download PDF
+          <FaDownload size={14} />
+          <span>Download PDF</span>
         </a>
       </div>
     </div>

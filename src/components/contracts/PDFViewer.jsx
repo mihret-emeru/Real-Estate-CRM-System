@@ -8,7 +8,7 @@ import "react-pdf/dist/Page/AnnotationLayer.css";
 
 pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
-export default function PDFViewer({ fileUrl }) {
+export default function PDFViewer({ fileUrl, downloadUrl }) {
   const [numPages, setNumPages] = useState(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [scale, setScale] = useState(1);
@@ -46,10 +46,6 @@ export default function PDFViewer({ fileUrl }) {
         <button onClick={() => setScale(Math.max(scale - 0.2, 0.6))}>
           Zoom -
         </button>
-
-        <a href={fileUrl} download>
-          Download
-        </a>
       </div>
 
       {loading && <p>Loading contract...</p>}

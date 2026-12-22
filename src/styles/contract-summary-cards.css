@@ -8,51 +8,58 @@
 
 .contract-summary-grid .summary-card {
   min-width: 0;
-  min-height: 105px;
-
-  padding: 18px;
-
+  min-height: 100px;
+  padding: 16px 18px;
   box-sizing: border-box;
-
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background: #ffffff;
-  border: 1px solid #e6ebe9;
-  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(55, 65, 81, 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.contract-summary-grid .summary-card h3 {
-  margin: 0 0 12px;
+.contract-summary-grid .summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(55, 65, 81, 0.08);
+}
 
-  color: #667085;
+.contract-summary-grid .summary-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.contract-summary-grid .summary-card-heading svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: #036564;
+  /* Keep original icon colors */
+}
+
+.contract-summary-grid .summary-card-heading h3 {
+  margin: 0;
+  color: #033649;
   font-size: 13px;
   font-weight: 600;
 }
 
 .contract-summary-grid .summary-card h2 {
-  margin: 0;
-
-  color: #02483e;
-  font-size: 24px;
-  font-weight: 700;
+  margin: 12px 0 0;
+  color: #73626e;
+  font-size: 21px;
+  font-weight: 650;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.contract-summary-grid .summary-card:nth-child(2) h2 {
-  color: #2563eb;
-}
-
-.contract-summary-grid .summary-card:nth-child(3) h2 {
-  color: #16a34a;
-}
-
-.contract-summary-grid .summary-card:nth-child(4) h2 {
-  color: #b42318;
-}
-
-.contract-summary-grid .summary-card:nth-child(5) h2 {
-  color: #8a5a00;
-}
-
-@media (max-width: 1000px) {
+/* Responsive layout */
+@media (max-width: 1100px) {
   .contract-summary-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -61,6 +68,16 @@
 @media (max-width: 650px) {
   .contract-summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .contract-summary-grid .summary-card {
+    min-height: 90px;
+    padding: 14px;
+  }
+
+  .contract-summary-grid .summary-card h2 {
+    font-size: 19px;
   }
 }
 

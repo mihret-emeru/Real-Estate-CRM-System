@@ -1,7 +1,8 @@
 "use client";
+
 import "@/styles/payment-schedule-table.css";
 
-export default function PaymentScheduleTable({ schedule }) {
+export default function PaymentScheduleTable({ schedule, currency = "ETB" }) {
   if (!schedule || schedule.length === 0) {
     return null;
   }
@@ -27,7 +28,12 @@ export default function PaymentScheduleTable({ schedule }) {
 
               <td>{new Date(payment.dueDate).toLocaleDateString()}</td>
 
-              <td>{Number(payment.amount).toLocaleString()} ETB</td>
+              <td>
+                {Number(payment.amount || 0).toLocaleString("en-US", {
+                  maximumFractionDigits: 2,
+                })}{" "}
+                {currency}
+              </td>
 
               <td>{payment.status}</td>
             </tr>

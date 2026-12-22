@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { getContract } from "@/services/contractService";
 import ContractDetails from "@/components/contracts/ContractDetails";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
-import Link from "next/link";
+import BackLink from "@/components/common/BackLink";
 
 export default function ContractPage() {
   const params = useParams();
@@ -41,9 +41,7 @@ export default function ContractPage() {
 
   return (
     <div className="contract-details-page">
-      <Link href="/manager/contracts" className="back-link">
-        ← Back to Contracts
-      </Link>
+      <BackLink href="/manager/contracts" label="Back to Contracts" />
 
       <ContractDetails contract={contract} setContract={setContract} />
     </div>

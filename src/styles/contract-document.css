@@ -93,3 +93,65 @@
     width: 100%;
   }
 }
+/* PDF navigation buttons */
+.pdf-viewer .pdf-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 15px;
+  border: 1px solid #dce7e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #02483e;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pdf-viewer .pdf-controls button:hover:not(:disabled) {
+  background: #e7f2ed;
+  border-color: #a9c5b9;
+}
+
+.pdf-viewer .pdf-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Page indicator */
+.pdf-viewer .pdf-controls span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: #66766e;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Zoom controls */
+.pdf-viewer .pdf-controls button:nth-of-type(3),
+.pdf-viewer .pdf-controls button:nth-of-type(4) {
+  min-width: 85px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d5e5dd;
+  border-radius: 8px;
+  background: #eaf3ee;
+  color: #02483e;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.pdf-viewer .pdf-controls button:nth-of-type(3):hover,
+.pdf-viewer .pdf-controls button:nth-of-type(4):hover {
+  background: #02483e;
+  color: #ffffff;
+  border-color: #02483e;
+}
+/* Download button remains unchanged */

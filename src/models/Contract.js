@@ -37,6 +37,21 @@ const contractSchema = new mongoose.Schema(
       default: null,
     },
 
+    currency: {
+      type: String,
+      enum: ["ETB", "USD"],
+    },
+
+    exchangeRateToETB: {
+      type: Number,
+      default: null,
+    },
+
+    exchangeRateDate: {
+      type: Date,
+      default: null,
+    },
+
     downPayment: {
       type: Number,
       default: 0,

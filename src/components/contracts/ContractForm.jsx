@@ -22,6 +22,7 @@ export default function ContractForm({
   const [leadSearch, setLeadSearch] = useState("");
   const [propertySearch, setPropertySearch] = useState("");
   const [paymentSchedule, setPaymentSchedule] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState(() => {
     const data = initialData || {};
 
@@ -109,13 +110,21 @@ export default function ContractForm({
     });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    onSubmit({
-      ...formData,
-      paymentSchedule,
-    });
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      await onSubmit({
+        ...formData,
+        paymentSchedule,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function calculateInstallment(remainingBalance, months, frequency) {
@@ -461,7 +470,8 @@ export default function ContractForm({
                       <span>{property.title}</span>
 
                       <small>
-                        {Number(property.price || 0).toLocaleString()} ETB
+                        {Number(property.price || 0).toLocaleString()}{" "}
+                        {property.currency || "ETB"}
                       </small>
                     </button>
                   ))
@@ -637,8 +647,8 @@ export default function ContractForm({
         )}
       </div>
 
-      <button className="submit-btn" type="submit">
-        {submitText}
+      <button className="submit-btn" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Creating..." : submitText}
       </button>
     </form>
   );

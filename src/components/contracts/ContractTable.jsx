@@ -72,7 +72,12 @@ export default function ContractTable({ contracts = [], onDelete }) {
 
                 <td>{contract.property?.title || "-"}</td>
 
-                <td>{Number(contract.salePrice || 0).toLocaleString()} ETB</td>
+                <td>
+                  {Number(contract.salePrice || 0).toLocaleString("en-US", {
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  {contract.currency || contract.property?.currency || "ETB"}
+                </td>
 
                 <td>
                   <ContractStatusBadge status={contract.status} />

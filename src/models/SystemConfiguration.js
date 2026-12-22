@@ -48,6 +48,27 @@ const SystemConfigurationSchema = new mongoose.Schema(
       type: String,
       default: "Africa/Addis_Ababa",
     },
+    exchangeRate: {
+      usdToEtb: {
+        type: Number,
+        default: null,
+      },
+
+      rateDate: {
+        type: Date,
+        default: null,
+      },
+
+      updatedAt: {
+        type: Date,
+        default: null,
+      },
+
+      source: {
+        type: String,
+        default: "Frankfurter - NBE",
+      },
+    },
 
     crm: {
       leadManagementEnabled: {

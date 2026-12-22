@@ -49,6 +49,7 @@ export default function EditPropertyPage() {
     assignedAgent: "",
   });
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const [imagePreview, setImagePreview] = useState([]);
   const [agents, setAgents] = useState([]);
@@ -145,8 +146,13 @@ export default function EditPropertyPage() {
   if (loading) {
     return <LoadingSpinner message="Loading..." />;
   }
+
   async function handleUpdate(e) {
     e.preventDefault();
+
+    if (updating) return;
+
+    setUpdating(true);
 
     try {
       let imageUrls = imagePreview;
@@ -165,25 +171,24 @@ export default function EditPropertyPage() {
 
         const uploadResult = await uploadResponse.json();
 
-        if (uploadResult.success) {
-          imageUrls = uploadResult.images;
+        if (!uploadResponse.ok || !uploadResult.success) {
+          throw new Error(
+            uploadResult.message || "Failed to upload property images.",
+          );
         }
+
+        imageUrls = uploadResult.images;
       }
 
       const response = await fetch(`/api/properties/${id}`, {
         method: "PUT",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           ...formData,
-
           assignedAgent: formData.assignedAgent || null,
-
           images: imageUrls,
-
           location: {
             city: formData.city,
             subCity: formData.subCity,
@@ -196,13 +201,16 @@ export default function EditPropertyPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        router.push(`/manager/properties/${id}`);
-      } else {
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to update property.");
       }
+
+      router.push(`/manager/properties/${id}`);
     } catch (error) {
-      console.error(error);
+      console.error("Update property error:", error);
+      alert(error.message || "Something went wrong while updating property.");
+    } finally {
+      setUpdating(false);
     }
   }
 
@@ -524,7 +532,9 @@ export default function EditPropertyPage() {
             placeholder="Video or 360 tour link"
           />
 
-          <button type="submit">Update Property</button>
+          <button type="submit" disabled={updating}>
+            {updating ? "Updating..." : "Update Property"}
+          </button>
         </div>
       </form>
     </div>

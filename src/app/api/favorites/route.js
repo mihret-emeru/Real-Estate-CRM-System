@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import Favorite from "@/models/Favorite";
 import Lead from "@/models/Lead";
+import Property from "@/models/Property";
 
 export async function GET() {
   try {
@@ -92,6 +93,18 @@ export async function POST(request) {
       );
     }
 
+    const property = await Property.findById(propertyId).select("title");
+
+    if (!property) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Property not found.",
+        },
+        { status: 404 },
+      );
+    }
+
     const existingFavorite = await Favorite.findOne({
       client: session.user.id,
       property: propertyId,
@@ -127,7 +140,8 @@ export async function POST(request) {
 
       lead.activities.push({
         type: "favorite_property",
-        message: "Client added a property to favorites.",
+        message: `Client added ${property.title} to favorites.`,
+        newValue: property.title,
         createdAt: new Date(),
       });
 

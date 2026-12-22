@@ -192,31 +192,39 @@ export default function AddPropertyPage() {
           <div className="form-row">
             <div>
               <label>Property Type</label>
-              <select
-                name="propertyType"
+              <CustomDropdown
                 value={formData.propertyType}
-                onChange={handleChange}
-              >
-                <option value="">Select Type</option>
-
-                <option value="apartment">Apartment</option>
-                <option value="villa">Villa</option>
-
-                <option value="commercial">Commercial</option>
-              </select>
+                placeholder="Select Type"
+                options={[
+                  { value: "apartment", label: "Apartment" },
+                  { value: "villa", label: "Villa" },
+                  { value: "commercial", label: "Commercial" },
+                ]}
+                onChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    propertyType: value,
+                  }))
+                }
+              />
             </div>
 
             <div>
               <label>Status</label>
-              <select
-                name="status"
+              <CustomDropdown
                 value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="available">Available</option>
-                <option value="sold">Reserved</option>
-                <option value="rented">Sold</option>
-              </select>
+                options={[
+                  { value: "available", label: "Available" },
+                  { value: "reserved", label: "Reserved" },
+                  { value: "sold", label: "Sold" },
+                ]}
+                onChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    status: value,
+                  }))
+                }
+              />
             </div>
           </div>
 
@@ -236,26 +244,37 @@ export default function AddPropertyPage() {
 
             <div>
               <label>Currency</label>
-              <select
-                name="currency"
+              <CustomDropdown
                 value={formData.currency}
-                onChange={handleChange}
-              >
-                <option>ETB</option>
-                <option>USD</option>
-              </select>
+                options={[
+                  { value: "ETB", label: "ETB" },
+                  { value: "USD", label: "USD" },
+                ]}
+                onChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    currency: value,
+                  }))
+                }
+              />
             </div>
           </div>
 
           <label>Payment Type</label>
-          <select
-            name="paymentType"
+
+          <CustomDropdown
             value={formData.paymentType}
-            onChange={handleChange}
-          >
-            <option value="full_payment">Full Payment</option>
-            <option value="installment">Installment</option>
-          </select>
+            options={[
+              { value: "full_payment", label: "Full Payment" },
+              { value: "installment", label: "Installment" },
+            ]}
+            onChange={(value) =>
+              setFormData((prev) => ({
+                ...prev,
+                paymentType: value,
+              }))
+            }
+          />
 
           <h2>Location</h2>
 

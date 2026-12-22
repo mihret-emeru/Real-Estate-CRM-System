@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 
 import dbConnect from "@/lib/mongodb";
 import { authOptions } from "@/lib/auth";
+import { getUsdToEtbRate } from "@/lib/exchangeRate";
 
 import User from "@/models/User";
 import Property from "@/models/Property";
@@ -39,8 +40,7 @@ async function checkAdmin() {
 function formatCurrency(value) {
   return Number(value || 0);
 }
-
-async function getOverview() {
+async function getOverview(currentUsdToEtbRate) {
   const [
     totalUsers,
     totalProperties,
@@ -80,11 +80,52 @@ async function getOverview() {
       },
 
       {
+        $lookup: {
+          from: Property.collection.name,
+          localField: "property",
+          foreignField: "_id",
+          as: "propertyDetails",
+        },
+      },
+
+      {
+        $addFields: {
+          effectiveCurrency: {
+            $toUpper: {
+              $ifNull: [
+                "$currency",
+                {
+                  $arrayElemAt: ["$propertyDetails.currency", 0],
+                },
+              ],
+            },
+          },
+        },
+      },
+
+      {
         $group: {
           _id: null,
           total: {
             $sum: {
-              $ifNull: ["$salePrice", 0],
+              $cond: [
+                {
+                  $eq: ["$effectiveCurrency", "USD"],
+                },
+                {
+                  $multiply: [
+                    {
+                      $ifNull: ["$salePrice", 0],
+                    },
+                    {
+                      $ifNull: ["$exchangeRateToETB", currentUsdToEtbRate],
+                    },
+                  ],
+                },
+                {
+                  $ifNull: ["$salePrice", 0],
+                },
+              ],
             },
           },
         },
@@ -103,7 +144,7 @@ async function getOverview() {
   };
 }
 
-async function getSalesChart() {
+async function getSalesChart(currentUsdToEtbRate) {
   const startDate = new Date();
 
   startDate.setMonth(startDate.getMonth() - 5);
@@ -119,6 +160,30 @@ async function getSalesChart() {
 
         createdAt: {
           $gte: startDate,
+        },
+      },
+    },
+
+    {
+      $lookup: {
+        from: Property.collection.name,
+        localField: "property",
+        foreignField: "_id",
+        as: "propertyDetails",
+      },
+    },
+
+    {
+      $addFields: {
+        effectiveCurrency: {
+          $toUpper: {
+            $ifNull: [
+              "$currency",
+              {
+                $arrayElemAt: ["$propertyDetails.currency", 0],
+              },
+            ],
+          },
         },
       },
     },
@@ -141,7 +206,24 @@ async function getSalesChart() {
 
         revenue: {
           $sum: {
-            $ifNull: ["$salePrice", 0],
+            $cond: [
+              {
+                $eq: ["$effectiveCurrency", "USD"],
+              },
+              {
+                $multiply: [
+                  {
+                    $ifNull: ["$salePrice", 0],
+                  },
+                  {
+                    $ifNull: ["$exchangeRateToETB", currentUsdToEtbRate],
+                  },
+                ],
+              },
+              {
+                $ifNull: ["$salePrice", 0],
+              },
+            ],
           },
         },
       },
@@ -240,7 +322,7 @@ async function getLeadChart() {
   };
 }
 
-async function getRecentActivities() {
+async function getRecentActivities(currentUsdToEtbRate) {
   const [properties, users, leads, contracts] = await Promise.all([
     Property.find()
       .sort({
@@ -268,7 +350,10 @@ async function getRecentActivities() {
         createdAt: -1,
       })
       .limit(3)
-      .select("contractNumber salePrice status createdAt"),
+      .populate("property", "currency")
+      .select(
+        "contractNumber salePrice currency exchangeRateToETB property status createdAt",
+      ),
   ]);
 
   const activities = [
@@ -293,14 +378,27 @@ async function getRecentActivities() {
       date: lead.createdAt,
     })),
 
-    ...contracts.map((contract) => ({
-      type: "sale",
-      title: "Contract created",
-      description: `${contract.contractNumber} • ${formatCurrency(
-        contract.salePrice,
-      ).toLocaleString()} ETB`,
-      date: contract.createdAt,
-    })),
+    ...contracts.map((contract) => {
+      const currency = String(
+        contract.currency || contract.property?.currency || "ETB",
+      ).toUpperCase();
+
+      const exchangeRate =
+        currency === "USD"
+          ? contract.exchangeRateToETB || currentUsdToEtbRate
+          : 1;
+
+      const amountInETB = Number(contract.salePrice || 0) * exchangeRate;
+
+      return {
+        type: "sale",
+        title: "Contract created",
+        description: `${contract.contractNumber} • ${formatCurrency(
+          amountInETB,
+        ).toLocaleString()} ETB`,
+        date: contract.createdAt,
+      };
+    }),
   ];
 
   return activities
@@ -462,12 +560,14 @@ export async function GET() {
 
     await dbConnect();
 
+    const exchangeRate = await getUsdToEtbRate();
+
     const [overview, sales, leads, activities, payments, auditLogs, alerts] =
       await Promise.all([
-        getOverview(),
-        getSalesChart(),
+        getOverview(exchangeRate.rate),
+        getSalesChart(exchangeRate.rate),
         getLeadChart(),
-        getRecentActivities(),
+        getRecentActivities(exchangeRate.rate),
         getRecentPayments(),
         getRecentAuditLogs(),
         getAdminAlerts(),

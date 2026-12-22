@@ -8,6 +8,7 @@ import {
   FaEnvelope,
   FaCalendarCheck,
   FaHome,
+  FaHeart,
 } from "react-icons/fa";
 
 export default function LeadTimeline({ activities }) {
@@ -23,6 +24,7 @@ export default function LeadTimeline({ activities }) {
     call: <FaPhone />,
     email: <FaEnvelope />,
     meeting: <FaCalendarCheck />,
+    favorite_property: <FaHeart />,
   };
 
   const activityTitles = {
@@ -33,11 +35,12 @@ export default function LeadTimeline({ activities }) {
     call: "Phone Call",
     meeting: "Meeting",
     email: "Email",
+    favorite_property: "Favorite Property",
   };
 
   return (
     <div className="lead-timeline">
-      {activities.map((activity, index) => (
+      {[...activities].reverse().map((activity, index) => (
         <div
           key={`${activity.createdAt}-${activity.type}-${index}`}
           className="timeline-item"

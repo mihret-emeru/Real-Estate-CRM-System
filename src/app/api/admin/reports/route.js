@@ -9,6 +9,7 @@ import Property from "@/models/Property";
 import Lead from "@/models/Lead";
 import Contract from "@/models/Contract";
 import Payment from "@/models/Payment";
+import { getUsdToEtbRate } from "@/lib/exchangeRate";
 
 async function checkAdmin() {
   const session = await getServerSession(authOptions);
@@ -116,7 +117,7 @@ function buildDateFilter(start, end) {
   };
 }
 
-async function getOverview(start, end) {
+async function getOverview(start, end, currentUsdToEtbRate) {
   const dateFilter = buildDateFilter(start, end);
 
   const [
@@ -143,23 +144,30 @@ async function getOverview(start, end) {
 
     Contract.countDocuments({
       ...dateFilter,
-      status: {
-        $in: ["signed", "completed"],
-      },
+      status: { $in: ["signed", "completed"] },
     }),
 
     Contract.find({
       ...dateFilter,
-      status: {
-        $in: ["signed", "completed"],
-      },
-    }).select("salePrice"),
+      status: { $in: ["signed", "completed"] },
+    })
+      .populate("property", "currency")
+      .select("salePrice currency exchangeRateToETB property")
+      .lean(),
   ]);
 
-  const totalRevenue = salesContracts.reduce(
-    (total, contract) => total + (Number(contract.salePrice) || 0),
-    0,
-  );
+  const totalRevenue = salesContracts.reduce((total, contract) => {
+    const currency = String(
+      contract.currency || contract.property?.currency || "ETB",
+    ).toUpperCase();
+
+    const rate =
+      currency === "USD"
+        ? contract.exchangeRateToETB || currentUsdToEtbRate
+        : 1;
+
+    return total + (Number(contract.salePrice) || 0) * rate;
+  }, 0);
 
   return {
     totalProperties,
@@ -171,12 +179,12 @@ async function getOverview(start, end) {
   };
 }
 
-async function getSalesReport(start, end) {
+async function getSalesReport(start, end, currentUsdToEtbRate) {
   const dateFilter = buildDateFilter(start, end);
 
   const contracts = await Contract.find(dateFilter)
     .populate("client", "name email")
-    .populate("property", "title propertyType")
+    .populate("property", "title propertyType currency")
     .populate("manager", "name email")
     .sort({ createdAt: -1 })
     .lean();
@@ -197,12 +205,26 @@ async function getSalesReport(start, end) {
     (contract) => contract.status === "cancelled",
   ).length;
 
+  // Convert contract values into ETB.
+  const getContractValueInETB = (contract) => {
+    const currency = String(
+      contract.currency || contract.property?.currency || "ETB",
+    ).toUpperCase();
+
+    const exchangeRate =
+      currency === "USD"
+        ? contract.exchangeRateToETB || currentUsdToEtbRate
+        : 1;
+
+    return (Number(contract.salePrice) || 0) * exchangeRate;
+  };
+
   const salesValue = contracts
     .filter(
       (contract) =>
         contract.status === "signed" || contract.status === "completed",
     )
-    .reduce((total, contract) => total + (Number(contract.salePrice) || 0), 0);
+    .reduce((total, contract) => total + getContractValueInETB(contract), 0);
 
   const monthlySales = {};
 
@@ -247,7 +269,7 @@ async function getSalesReport(start, end) {
       report: contract.contractNumber || "Property Sale",
       category: "Sales",
       count: 1,
-      value: Number(contract.salePrice) || 0,
+      value: getContractValueInETB(contract),
     })),
   };
 }
@@ -567,11 +589,12 @@ export async function GET(request) {
     }
 
     const { start, end } = getDateRange(dateRange);
+    const exchangeRate = await getUsdToEtbRate();
 
     const [overview, sales, properties, leads, agents, financial] =
       await Promise.all([
         getOverview(start, end),
-        getSalesReport(start, end),
+        getSalesReport(start, end, exchangeRate.rate),
         getPropertyReport(start, end),
         getLeadReport(start, end),
         getAgentReport(start, end),

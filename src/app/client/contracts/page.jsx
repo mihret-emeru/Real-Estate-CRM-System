@@ -110,7 +110,12 @@ export default function ClientContractsPage() {
                     <span>Sale Price</span>
 
                     <strong>
-                      {Number(contract.salePrice || 0).toLocaleString()} ETB
+                      {Number(contract.salePrice || 0).toLocaleString("en-US", {
+                        maximumFractionDigits: 2,
+                      })}{" "}
+                      {contract.currency ||
+                        contract.property?.currency ||
+                        "ETB"}
                     </strong>
                   </div>
 

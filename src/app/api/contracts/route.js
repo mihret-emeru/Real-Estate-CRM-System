@@ -7,6 +7,8 @@ import Property from "@/models/Property";
 import Payment from "@/models/Payment";
 import generateContractNumber from "@/utils/generateContractNumber";
 import { createNotification } from "@/utils/createNotification";
+import { getUsdToEtbRate } from "@/lib/exchangeRate";
+
 import Lead from "@/models/Lead";
 
 export async function POST(request) {
@@ -55,6 +57,43 @@ export async function POST(request) {
     }
 
     // ==========================================
+    // Get Property Currency and Exchange Rate
+    // ==========================================
+
+    const contractCurrency = String(property.currency || "ETB").toUpperCase();
+
+    if (!["ETB", "USD"].includes(contractCurrency)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "The property's currency is not supported.",
+        },
+        { status: 400 },
+      );
+    }
+
+    let exchangeRateToETB = 1;
+    let exchangeRateDate = null;
+
+    if (contractCurrency === "USD") {
+      try {
+        const exchangeRate = await getUsdToEtbRate();
+
+        exchangeRateToETB = exchangeRate.rate;
+        exchangeRateDate = exchangeRate.rateDate;
+      } catch (error) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Cannot create a USD contract because the USD-to-ETB exchange rate is unavailable. Please try again later.",
+          },
+          { status: 503 },
+        );
+      }
+    }
+
+    // ==========================================
     // Generate contract number
     // ==========================================
 
@@ -63,6 +102,9 @@ export async function POST(request) {
     let contractData = {
       ...body,
       contractNumber,
+      currency: contractCurrency,
+      exchangeRateToETB,
+      exchangeRateDate,
       status: body.contractType === "uploaded" ? "signed" : "pending_signature",
     };
 

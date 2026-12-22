@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
-import BackLink from "@/components/common/BackLink";
 
 import {
   FaFileContract,
@@ -74,10 +73,6 @@ export default function ManagerContractRequestsPage() {
 
   return (
     <div className="manager-contract-requests-page">
-      <div className="manager-contract-requests-top">
-        <BackLink href="/manager/contracts" label="Back to Contracts" />
-      </div>
-
       <div className="manager-contract-requests-header">
         <div>
           <span>MANAGER WORKSPACE</span>

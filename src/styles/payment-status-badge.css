@@ -24,7 +24,10 @@
   color: #1769aa;
   background: #e3f2fd;
 }
-
+.payment-status.partial {
+  color: #6b3fa0;
+  background: #efe5fa;
+}
 .payment-status.paid {
   color: #237a4b;
   background: #e4f5eb;

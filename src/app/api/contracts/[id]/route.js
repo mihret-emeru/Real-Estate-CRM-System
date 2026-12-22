@@ -15,7 +15,7 @@ export async function GET(request, { params }) {
     const contract = await Contract.findById(id)
       .populate("client", "name email phone")
       .populate("lead", "fullName email phone status")
-      .populate("property", "title price")
+      .populate("property", "title price currency")
       .populate("manager", "name email");
 
     console.log(contract);
