@@ -782,3 +782,124 @@
     flex: 1;
   }
 }
+
+.client-payment-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e8e1d5;
+  border-radius: 12px;
+  background: #fffdf9;
+}
+
+.client-payment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.client-payment-table thead {
+  background: #f7f5f1;
+}
+
+.client-payment-table th,
+.client-payment-table td {
+  padding: 15px 16px;
+  text-align: left;
+  border-bottom: 1px solid #eeeae4;
+  white-space: nowrap;
+}
+
+.client-payment-table th {
+  color: #555;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.client-payment-table td {
+  color: #454c47;
+}
+
+.client-payment-table tbody tr:hover {
+  background: #faf9f7;
+}
+
+.client-payment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.client-payment-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.client-payment-table .payment-status {
+  width: fit-content;
+}
+
+/* Property-based payment grouping */
+
+.property-payment-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.property-payment-group {
+  width: 100%;
+}
+
+.property-payment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  background: #f4f5ef;
+  border: 1px solid #e3e8df;
+  border-left: 4px solid #557563;
+  border-radius: 10px;
+}
+
+.property-payment-header h3 {
+  margin: 0;
+  color: #30483c;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.property-payment-header p {
+  margin: 5px 0 0;
+  color: #817d75;
+  font-size: 12px;
+}
+
+.property-payment-group .payment-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.property-payment-group .payment-card {
+  min-width: 0;
+}
+
+.property-payment-group .payment-card-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+}
+
+.property-payment-group .payment-card-actions {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+@media (max-width: 700px) {
+  .property-payment-group .payment-list {
+    grid-template-columns: 1fr;
+  }
+}

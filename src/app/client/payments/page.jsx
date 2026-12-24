@@ -87,6 +87,23 @@ export default function ClientPaymentsPage() {
     });
   }
 
+  const groupedPayments = payments.reduce((groups, payment) => {
+    const propertyId =
+      payment.property?._id || payment.property?.title || "unknown";
+
+    if (!groups[propertyId]) {
+      groups[propertyId] = {
+        title: payment.property?.title || "Other Payments",
+        currency: payment.property?.currency || "ETB",
+        payments: [],
+      };
+    }
+
+    groups[propertyId].payments.push(payment);
+
+    return groups;
+  }, {});
+
   function getStatusLabel(status) {
     switch (status) {
       case "pending":
@@ -283,90 +300,97 @@ export default function ClientPaymentsPage() {
             </p>
           </div>
         ) : (
-          <div className="payment-list">
-            {payments.map((payment) => {
-              const isPayable =
-                payment.paymentStatus === "pending" ||
-                payment.paymentStatus === "overdue";
-
-              return (
-                <div className="payment-card" key={payment._id}>
-                  <div className="payment-card-main">
-                    <div className="payment-installment">
-                      <span>INSTALLMENT</span>
-
-                      <strong>#{payment.installmentNumber}</strong>
-                    </div>
-
-                    <div className="payment-property">
-                      <span>Property</span>
-
-                      <strong>{payment.property?.title || "-"}</strong>
-                    </div>
-
-                    <div className="payment-due-date">
-                      <span>Due Date</span>
-
-                      <strong>{formatDate(payment.dueDate)}</strong>
-                    </div>
-
-                    <div className="payment-amount">
-                      <span>Amount</span>
-
-                      <strong>
-                        {formatAmount(payment.expectedAmount)}{" "}
-                        {payment.property?.currency || "ETB"}
-                      </strong>
-                    </div>
-
-                    <div className={`payment-status ${payment.paymentStatus}`}>
-                      {getStatusIcon(payment.paymentStatus)}
-
-                      <span>{getStatusLabel(payment.paymentStatus)}</span>
-                    </div>
-
-                    <div className="payment-card-actions">
-                      <Link
-                        href={`/client/payments/${payment._id}`}
-                        className="payment-view-btn"
-                      >
-                        View
-                      </Link>
-
-                      {isPayable && (
-                        <Link
-                          href={`/client/payments/${payment._id}`}
-                          className="payment-pay-btn"
-                        >
-                          Pay Now
-                        </Link>
-                      )}
-                    </div>
+          <div className="property-payment-groups">
+            {Object.entries(groupedPayments).map(([propertyId, group]) => (
+              <section className="property-payment-group" key={propertyId}>
+                <div className="property-payment-header">
+                  <div>
+                    <h3>{group.title}</h3>
+                    <p>
+                      {group.payments.length} installment
+                      {group.payments.length !== 1 ? "s" : ""}
+                    </p>
                   </div>
-
-                  {payment.paymentStatus === "pending_verification" && (
-                    <div className="payment-info-message">
-                      Your receipt has been submitted and is waiting for manager
-                      verification.
-                    </div>
-                  )}
-
-                  {payment.paymentStatus === "review_required" && (
-                    <div className="payment-info-message review">
-                      This payment requires additional verification by the
-                      manager.
-                    </div>
-                  )}
-
-                  {payment.paymentStatus === "rejected" && (
-                    <div className="payment-info-message rejected">
-                      This payment was rejected. Please review the payment
-                      details and submit a new payment.
-                    </div>
-                  )}
                 </div>
-              );
-            })}
+
+                <div className="payment-list">
+                  {group.payments.map((payment) => {
+                    const isPayable =
+                      payment.paymentStatus === "pending" ||
+                      payment.paymentStatus === "overdue";
+
+                    return (
+                      <div className="payment-card" key={payment._id}>
+                        <div className="payment-card-main">
+                          <div className="payment-installment">
+                            <span>INSTALLMENT</span>
+                            <strong>#{payment.installmentNumber}</strong>
+                          </div>
+
+                          <div className="payment-due-date">
+                            <span>Due Date</span>
+                            <strong>{formatDate(payment.dueDate)}</strong>
+                          </div>
+
+                          <div className="payment-amount">
+                            <span>Amount</span>
+                            <strong>
+                              {formatAmount(payment.expectedAmount)}{" "}
+                              {payment.property?.currency || "ETB"}
+                            </strong>
+                          </div>
+
+                          <div
+                            className={`payment-status ${payment.paymentStatus}`}
+                          >
+                            {getStatusIcon(payment.paymentStatus)}
+                            <span>{getStatusLabel(payment.paymentStatus)}</span>
+                          </div>
+
+                          <div className="payment-card-actions">
+                            <Link
+                              href={`/client/payments/${payment._id}`}
+                              className="payment-view-btn"
+                            >
+                              View
+                            </Link>
+
+                            {isPayable && (
+                              <Link
+                                href={`/client/payments/${payment._id}`}
+                                className="payment-pay-btn"
+                              >
+                                Pay Now
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+
+                        {payment.paymentStatus === "pending_verification" && (
+                          <div className="payment-info-message">
+                            Your receipt is waiting for manager verification.
+                          </div>
+                        )}
+
+                        {payment.paymentStatus === "review_required" && (
+                          <div className="payment-info-message review">
+                            This payment requires additional manager
+                            verification.
+                          </div>
+                        )}
+
+                        {payment.paymentStatus === "rejected" && (
+                          <div className="payment-info-message rejected">
+                            This payment was rejected. Please review and submit
+                            again.
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </section>
