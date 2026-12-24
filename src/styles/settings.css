@@ -473,3 +473,11 @@ html[data-theme="dark"] .settings-success {
   background-color: #263e2b !important;
   border-color: #4c7351 !important;
 }
+.settings-error {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: #fcebea;
+  color: #a52a2a;
+  font-size: 14px;
+}

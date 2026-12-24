@@ -1,0 +1,226 @@
+.payment-authorization-panel {
+  margin: 24px 0;
+  padding: 24px;
+  background: #fffdf8;
+  border: 1px solid #e7e2d5;
+  border-left: 5px solid #8b9b75;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(40, 55, 40, 0.06);
+  color: #344438;
+}
+
+.authorization-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.authorization-heading > svg {
+  width: 22px;
+  height: 22px;
+  color: #71845f;
+  flex-shrink: 0;
+}
+
+.authorization-heading h2 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #344438;
+}
+
+.authorization-heading p {
+  margin: 0;
+  color: #77796e;
+  font-size: 13px;
+}
+
+.payment-authorization-panel > p {
+  margin: 16px 0;
+  color: #666b60;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Status messages */
+.authorization-approved,
+.authorization-pending,
+.authorization-rejected {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.authorization-approved {
+  background: #edf5eb;
+  border: 1px solid #c9dfc3;
+  color: #426b43;
+}
+
+.authorization-pending {
+  background: #fff7e6;
+  border: 1px solid #f0dca8;
+  color: #92702d;
+}
+
+.authorization-rejected {
+  display: block;
+  background: #fff0ed;
+  border: 1px solid #edc9c1;
+  color: #a34d40;
+}
+
+.authorization-approved > svg,
+.authorization-pending > svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+  font-size: 19px;
+}
+
+.authorization-approved strong,
+.authorization-pending strong,
+.authorization-rejected strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.authorization-approved p,
+.authorization-pending p,
+.authorization-rejected p {
+  margin: 4px 0 0;
+  line-height: 1.6;
+}
+
+/* Client request and manager decision reason */
+.authorization-request-reason {
+  margin: 18px 0;
+  padding: 15px;
+  background: #f5f3eb;
+  border-radius: 8px;
+  border: 1px solid #e8e2d3;
+}
+
+.authorization-request-reason strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #536449;
+  font-size: 13px;
+}
+
+.authorization-request-reason p {
+  margin: 0;
+  color: #555b50;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Textarea */
+.payment-authorization-panel textarea {
+  display: block;
+  width: 100%;
+  min-height: 100px;
+  padding: 13px 14px;
+  margin: 14px 0;
+  resize: vertical;
+  border: 1px solid #d9d8cc;
+  border-radius: 8px;
+  background: #fff;
+  color: #344438;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.payment-authorization-panel textarea:focus {
+  border-color: #82936d;
+  box-shadow: 0 0 0 3px rgba(130, 147, 109, 0.13);
+}
+
+.payment-authorization-panel textarea::placeholder {
+  color: #a2a397;
+}
+
+/* Buttons */
+.payment-authorization-panel button {
+  min-height: 43px;
+  padding: 11px 19px;
+  border: none;
+  border-radius: 7px;
+  background: #71845f;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.payment-authorization-panel button:hover:not(:disabled) {
+  background: #596d49;
+  transform: translateY(-1px);
+}
+
+.payment-authorization-panel button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.authorization-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.authorization-actions button:last-child {
+  background: #a85c50;
+}
+
+.authorization-actions button:last-child:hover:not(:disabled) {
+  background: #91483e;
+}
+
+/* Feedback */
+.authorization-feedback {
+  margin: 15px 0 0 !important;
+  padding: 11px 13px;
+  background: #f1f4ed;
+  border: 1px solid #dce5d5;
+  border-radius: 7px;
+  color: #536449 !important;
+  font-size: 13px !important;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .payment-authorization-panel {
+    padding: 17px;
+    margin: 18px 0;
+  }
+
+  .authorization-heading h2 {
+    font-size: 17px;
+  }
+
+  .authorization-actions {
+    flex-direction: column;
+  }
+
+  .authorization-actions button,
+  .payment-authorization-panel > button {
+    width: 100%;
+  }
+}

@@ -7,6 +7,7 @@ import Payment from "@/models/Payment";
 import User from "@/models/User";
 
 import { createNotification } from "@/utils/createNotification";
+import { getPaymentRestriction } from "@/utils/paymentAuthorization";
 
 export async function POST(request, { params }) {
   try {
@@ -66,6 +67,21 @@ export async function POST(request, { params }) {
           success: false,
           message:
             "You are not authorized to upload a receipt for this payment.",
+        },
+        { status: 403 },
+      );
+    }
+
+    const restriction = getPaymentRestriction(payment);
+
+    if (!restriction.canPay) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "PAYMENT_RESTRICTED",
+          message:
+            "This installment is restricted because it is at least 10 days overdue. Please request authorization from your property manager.",
+          daysOverdue: restriction.daysOverdue,
         },
         { status: 403 },
       );
@@ -215,7 +231,7 @@ export async function POST(request, { params }) {
         type: "payment_receipt_submitted",
         title: "New Payment Receipt",
         message: `A client submitted a receipt for installment #${payment.installmentNumber}. Please review the payment.`,
-        link: "/manager/payments",
+        link: `/manager/payments/${payment._id}`,
         metadata: {
           paymentId: payment._id,
           propertyId: payment.property,

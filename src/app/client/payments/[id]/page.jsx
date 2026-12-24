@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import BackLink from "@/components/common/BackLink";
+import PaymentAuthorizationPanel from "@/components/payments/PaymentAuthorizationPanel";
 
 import {
   FaArrowLeft,
@@ -562,8 +563,32 @@ export default function ClientPaymentDetailsPage() {
 
   const isRejected = payment.paymentStatus === "rejected";
 
+  const dueDateForRestriction = new Date(payment.dueDate);
+  dueDateForRestriction.setHours(0, 0, 0, 0);
+
+  const todayForRestriction = new Date();
+  todayForRestriction.setHours(0, 0, 0, 0);
+
+  const daysOverdue = Math.max(
+    0,
+    Math.floor((todayForRestriction - dueDateForRestriction) / 86400000),
+  );
+
+  const outstandingAmount = Math.max(
+    Number(payment.expectedAmount || 0) - Number(payment.paidAmount || 0),
+    0,
+  );
+
+  const authorizationActive =
+    payment.paymentAuthorization?.status === "approved" &&
+    payment.paymentAuthorization?.expiresAt &&
+    new Date(payment.paymentAuthorization.expiresAt) > new Date();
+
+  const paymentRestricted = daysOverdue >= 10 && outstandingAmount > 0;
+
   const isPayable =
-    payment.paymentStatus === "pending" || payment.paymentStatus === "overdue";
+    ["pending", "overdue"].includes(payment.paymentStatus) &&
+    (!paymentRestricted || Boolean(authorizationActive));
 
   // ============================================================
   // UI
@@ -843,6 +868,11 @@ export default function ClientPaymentDetailsPage() {
         </section>
       )}
 
+      <PaymentAuthorizationPanel
+        payment={payment}
+        role="client"
+        onUpdate={setPayment}
+      />
       {/* Payment methods */}
 
       {isPayable && (

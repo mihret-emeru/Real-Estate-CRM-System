@@ -260,6 +260,52 @@ export default function ClientContractSignPage() {
               </div>
             )}
 
+            {/* Payment Schedule */}
+
+            {contract.paymentSchedule?.length > 0 && (
+              <div className="contract-payment-schedule">
+                <h3>Payment Schedule</h3>
+
+                <p>
+                  The following schedule shows the agreed installment payments
+                  for this property.
+                </p>
+
+                <div className="contract-schedule-table-wrapper">
+                  <table className="contract-schedule-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Due Date</th>
+                        <th>Amount</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {contract.paymentSchedule.map((item, index) => (
+                        <tr key={item._id || index}>
+                          <td>{item.installmentNumber || index + 1}</td>
+
+                          <td>
+                            {item.dueDate
+                              ? new Date(item.dueDate).toLocaleDateString()
+                              : "-"}
+                          </td>
+
+                          <td>
+                            {Number(item.amount || 0).toLocaleString()}{" "}
+                            {contract.currency ||
+                              contract.property?.currency ||
+                              "ETB"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
             {contract.terms && (
               <div className="contract-terms">
                 <h3>Terms and Conditions</h3>

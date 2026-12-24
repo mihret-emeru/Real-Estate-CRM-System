@@ -67,6 +67,45 @@ const paymentSchema = new mongoose.Schema(
       default: "pending",
     },
 
+    paymentAuthorization: {
+      status: {
+        type: String,
+        enum: ["not_required", "pending", "approved", "rejected"],
+        default: "not_required",
+      },
+
+      requestedAt: {
+        type: Date,
+        default: null,
+      },
+
+      requestReason: {
+        type: String,
+        default: "",
+      },
+
+      authorizedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+      },
+
+      authorizedAt: {
+        type: Date,
+        default: null,
+      },
+
+      expiresAt: {
+        type: Date,
+        default: null,
+      },
+
+      decisionReason: {
+        type: String,
+        default: "",
+      },
+    },
+
     receipt: {
       fileName: {
         type: String,

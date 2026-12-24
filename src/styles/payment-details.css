@@ -157,3 +157,108 @@
     gap: 2px;
   }
 }
+.payment-authorization-panel {
+  margin: 25px 0;
+  padding: 24px;
+  background: #fffdf8;
+  border: 1px solid #e6d6b7;
+  border-radius: 14px;
+}
+
+.authorization-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #a34e47;
+  margin-bottom: 18px;
+}
+
+.authorization-heading > svg {
+  font-size: 25px;
+}
+
+.authorization-heading h2 {
+  margin: 0 0 5px;
+  color: #30483c;
+}
+
+.authorization-heading p,
+.payment-authorization-panel p {
+  color: #77736b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.payment-authorization-panel textarea {
+  display: block;
+  width: 100%;
+  margin: 15px 0;
+  padding: 12px;
+  border: 1px solid #ddd5c8;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.payment-authorization-panel button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #557563;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.payment-authorization-panel button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.authorization-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.authorization-actions button:last-child {
+  background: #a34e47;
+}
+
+.authorization-approved,
+.authorization-pending,
+.authorization-rejected {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 9px;
+  margin: 15px 0;
+}
+
+.authorization-approved {
+  background: #edf5ee;
+  color: #47705a;
+}
+
+.authorization-pending {
+  background: #fbf3e4;
+  color: #92733b;
+}
+
+.authorization-rejected {
+  background: #f9eae8;
+  color: #a34e47;
+}
+
+.authorization-feedback {
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.authorization-request-reason {
+  padding: 14px;
+  background: #f5f0e7;
+  border-radius: 8px;
+}

@@ -28,10 +28,15 @@ export async function GET(request) {
       .populate("verifiedBy", "name email")
       .sort({ dueDate: 1 });
 
+    // Only show payments belonging to valid sales contracts.
+    const validPayments = payments.filter((payment) => {
+      return ["signed", "completed"].includes(payment.contract?.status);
+    });
+
     /*
      * Update overdue status in memory.
      */
-    const updatedPayments = payments.map((payment) => {
+    const updatedPayments = validPayments.map((payment) => {
       const currentStatus = checkOverduePayment(payment);
 
       if (currentStatus !== payment.paymentStatus) {

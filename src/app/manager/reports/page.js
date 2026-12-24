@@ -125,7 +125,14 @@ export default function ReportsPage() {
 
       let y = 50;
 
-      report.summary?.forEach((item) => {
+      const summaryItems = Array.isArray(report.summary)
+        ? report.summary
+        : Object.entries(report.summary || {}).map(([key, value]) => ({
+            label: key.charAt(0).toUpperCase() + key.slice(1),
+            value,
+          }));
+
+      summaryItems.forEach((item) => {
         doc.text(`${item.label}: ${item.value}`, 14, y);
 
         y += 8;

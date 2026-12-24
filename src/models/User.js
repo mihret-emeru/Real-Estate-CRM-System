@@ -50,6 +50,17 @@ const userSchema = new mongoose.Schema(
       enum: ["ETB", "USD"],
       default: "ETB",
     },
+    notificationPreferences: {
+      email: {
+        type: Boolean,
+        default: true,
+      },
+      inApp: {
+        type: Boolean,
+        default: true,
+      },
+    },
+
     role: {
       type: String,
       enum: ["admin", "manager", "agent", "client"],

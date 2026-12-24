@@ -50,19 +50,25 @@ export default function PaymentActions({ payment, onUpdate }) {
     }
   }
 
+  const canVerifyPayment =
+    (payment.paymentStatus === "pending_verification" &&
+      payment.paymentMethod === "receipt" &&
+      Boolean(payment.receipt?.fileUrl)) ||
+    payment.paymentStatus === "review_required";
+
   return (
     <>
       <div className="payment-actions">
-        {payment.paymentStatus !== "paid" && (
-          <button className="payment-approve-btn" onClick={openApprove}>
-            Approve Payment
-          </button>
-        )}
+        {canVerifyPayment && (
+          <>
+            <button className="payment-approve-btn" onClick={openApprove}>
+              Approve Receipt
+            </button>
 
-        {payment.paymentStatus !== "rejected" && (
-          <button className="payment-reject-btn" onClick={openReject}>
-            Reject Payment
-          </button>
+            <button className="payment-reject-btn" onClick={openReject}>
+              Reject Receipt
+            </button>
+          </>
         )}
       </div>
 

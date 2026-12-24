@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowLeft, FaBell, FaPalette, FaUser } from "react-icons/fa";
+import { FaBell, FaPalette, FaUser } from "react-icons/fa";
 import BackLink from "@/components/common/BackLink";
 import "@/styles/settings.css";
 
@@ -15,25 +15,49 @@ const DEFAULT_SETTINGS = {
 export default function SettingsPage() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
   useEffect(() => {
-    try {
-      const savedSettings = localStorage.getItem("crm-settings");
+    const loadSettings = async () => {
+      try {
+        const savedSettings = localStorage.getItem("crm-settings");
 
-      if (savedSettings) {
-        const parsedSettings = JSON.parse(savedSettings);
+        if (savedSettings) {
+          const parsedSettings = JSON.parse(savedSettings);
 
-        setSettings({
-          ...DEFAULT_SETTINGS,
-          ...parsedSettings,
-        });
+          setSettings((previous) => ({
+            ...previous,
+            theme: parsedSettings.theme || "light",
+          }));
+        }
+
+        const response = await fetch("/api/profile/notification-preferences");
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Failed to load notification preferences.",
+          );
+        }
+
+        setSettings((previous) => ({
+          ...previous,
+          emailNotifications: result.data.email,
+          inAppNotifications: result.data.inApp,
+        }));
+      } catch (error) {
+        console.error("Failed to load settings:", error);
+        setMessage(error.message || "Failed to load settings.");
+        setMessageType("error");
+      } finally {
+        setIsLoaded(true);
       }
-    } catch (error) {
-      console.error("Failed to load settings:", error);
-    } finally {
-      setIsLoaded(true);
-    }
+    };
+
+    loadSettings();
   }, []);
 
   useEffect(() => {
@@ -51,13 +75,47 @@ export default function SettingsPage() {
     setMessage("");
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (isSaving) return;
+
+    setIsSaving(true);
+    setMessage("");
+
     try {
-      localStorage.setItem("crm-settings", JSON.stringify(settings));
+      // Save appearance preference locally.
+      localStorage.setItem(
+        "crm-settings",
+        JSON.stringify({ theme: settings.theme }),
+      );
+
+      // Save notification preferences in MongoDB.
+      const response = await fetch("/api/profile/notification-preferences", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: settings.emailNotifications,
+          inApp: settings.inAppNotifications,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Failed to save notification preferences.",
+        );
+      }
+
       setMessage("Settings saved successfully!");
+      setMessageType("success");
     } catch (error) {
       console.error("Failed to save settings:", error);
-      setMessage("Unable to save settings. Please try again.");
+      setMessage(error.message || "Unable to save settings.");
+      setMessageType("error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -79,7 +137,13 @@ export default function SettingsPage() {
       </header>
 
       {message && (
-        <div className="settings-success" role="status" aria-live="polite">
+        <div
+          className={
+            messageType === "error" ? "settings-error" : "settings-success"
+          }
+          role="status"
+          aria-live="polite"
+        >
           {message}
         </div>
       )}
@@ -159,8 +223,8 @@ export default function SettingsPage() {
       </section>
 
       <div className="settings-actions">
-        <button type="button" onClick={handleSave}>
-          Save Settings
+        <button type="button" onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save Settings"}
         </button>
       </div>
     </main>

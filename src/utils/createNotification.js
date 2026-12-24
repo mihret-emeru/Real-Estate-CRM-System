@@ -19,28 +19,32 @@ export async function createNotification({
     throw new Error("Notification type, title, and message are required.");
   }
 
-  // Create the in-app notification.
-  const notification = await Notification.create({
-    recipient,
-    type,
-    title,
-    message,
-    link,
-    metadata,
-    isRead: false,
-  });
+  const user = await User.findById(recipient)
+    .select("email notificationPreferences")
+    .lean();
 
-  // Email is optional.
-  if (sendEmailNotification) {
-    console.log("EMAIL NOTIFICATION TRIGGERED:", {
+  const emailEnabled = user?.notificationPreferences?.email !== false;
+
+  const inAppEnabled = user?.notificationPreferences?.inApp !== false;
+
+  let notification = null;
+
+  // Create in-app notification only when enabled.
+  if (inAppEnabled) {
+    notification = await Notification.create({
       recipient,
+      type,
       title,
-      sendEmailNotification,
+      message,
+      link,
+      metadata,
+      isRead: false,
     });
-    try {
-      const user = await User.findById(recipient).select("email").lean();
-      console.log("EMAIL RECIPIENT FOUND:", user?.email);
+  }
 
+  // Send email only when requested and enabled by the user.
+  if (sendEmailNotification && emailEnabled) {
+    try {
       if (!user?.email) {
         console.error("Notification recipient has no email address.");
       } else {
@@ -75,20 +79,13 @@ export async function createNotification({
 
         if (!emailResult.success) {
           console.error("Notification email failed:", emailResult.error);
-        } else {
-          console.log("NOTIFICATION EMAIL SENT SUCCESSFULLY:", {
-            recipient: user.email,
-            messageId: emailResult.id,
-          });
         }
       }
     } catch (error) {
-      // Email failure must not undo the in-app notification.
       console.error("Notification email error:", error.message);
     }
   }
 
-  // Preserve the original return value.
   return notification;
 }
 

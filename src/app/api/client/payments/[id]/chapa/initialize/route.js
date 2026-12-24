@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 
 import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
+import { getPaymentRestriction } from "@/utils/paymentAuthorization";
 
 import Payment from "@/models/Payment";
 import User from "@/models/User";
@@ -55,6 +56,21 @@ export async function POST(request, { params }) {
           message: "Payment not found.",
         },
         { status: 404 },
+      );
+    }
+
+    const restriction = getPaymentRestriction(payment);
+
+    if (!restriction.canPay) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "PAYMENT_RESTRICTED",
+          message:
+            "This installment is restricted because it is at least 10 days overdue. Please request authorization from your property manager.",
+          daysOverdue: restriction.daysOverdue,
+        },
+        { status: 403 },
       );
     }
 

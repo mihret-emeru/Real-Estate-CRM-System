@@ -5,6 +5,7 @@ import PaymentActions from "@/components/payments/PaymentActions";
 import paymentStatusLabel from "@/utils/paymentStatusLabel";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import BackLink from "@/components/common/BackLink";
+import PaymentAuthorizationPanel from "@/components/payments/PaymentAuthorizationPanel";
 import "@/styles/payment-details.css";
 import Link from "next/link";
 
@@ -157,6 +158,12 @@ export default function PaymentDetailsPage({ params }) {
           </div>
         )}
       </div>
+
+      <PaymentAuthorizationPanel
+        payment={payment}
+        role="manager"
+        onUpdate={setPayment}
+      />
 
       <PaymentActions payment={payment} onUpdate={setPayment} />
     </div>
