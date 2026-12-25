@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Lead from "@/models/Lead";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { createAuditLog } from "@/lib/auditLog";
 
 export async function GET(request, { params }) {
   const { id } = await params;
@@ -50,6 +53,18 @@ export async function PUT(request, { params }) {
 
     // Get current lead
     const existingLead = await Lead.findById(id);
+    const session = await getServerSession(authOptions);
+
+    const previousValues = {
+      status: existingLead.status,
+      leadScore: existingLead.leadScore,
+      notes: existingLead.notes,
+      interestedProperty: existingLead.interestedProperty?.toString() || null,
+      fullName: existingLead.fullName,
+      email: existingLead.email,
+      phone: existingLead.phone,
+      source: existingLead.source,
+    };
 
     if (!existingLead) {
       return NextResponse.json(
@@ -74,8 +89,6 @@ export async function PUT(request, { params }) {
         createdAt: new Date(),
       });
     }
-    console.log("OLD NOTES:", existingLead.notes);
-    console.log("NEW NOTES:", body.notes);
 
     if (body.notes !== undefined && body.notes !== existingLead.notes) {
       activities.push({
@@ -96,6 +109,38 @@ export async function PUT(request, { params }) {
         runValidators: true,
       },
     );
+
+    const changes = [];
+
+    for (const field of Object.keys(previousValues)) {
+      const newValue =
+        field === "interestedProperty"
+          ? updatedLead.interestedProperty?.toString() || null
+          : updatedLead[field];
+
+      if (String(previousValues[field] ?? "") !== String(newValue ?? "")) {
+        changes.push(field);
+      }
+    }
+
+    if (changes.length > 0) {
+      const action = changes.includes("status") ? "status_changed" : "updated";
+
+      await createAuditLog({
+        action,
+        module: "leads",
+        description: `Lead ${id} was updated. Changed fields: ${changes.join(", ")}.`,
+        user: session?.user?.id || null,
+        targetId: updatedLead._id,
+        targetModel: "Lead",
+        metadata: {
+          changedFields: changes,
+          previousStatus: previousValues.status,
+          newStatus: updatedLead.status,
+        },
+        request,
+      });
+    }
 
     if (!updatedLead) {
       return NextResponse.json(
@@ -137,6 +182,24 @@ export async function DELETE(request, { params }) {
     await connectDB();
 
     const deletedLead = await Lead.findByIdAndDelete(id);
+
+    if (deletedLead) {
+      const session = await getServerSession(authOptions);
+
+      await createAuditLog({
+        action: "deleted",
+        module: "leads",
+        description: `Lead ${id} was deleted.`,
+        user: session?.user?.id || null,
+        targetId: deletedLead._id,
+        targetModel: "Lead",
+        metadata: {
+          source: deletedLead.source,
+          status: deletedLead.status,
+        },
+        request,
+      });
+    }
 
     if (!deletedLead) {
       return NextResponse.json(

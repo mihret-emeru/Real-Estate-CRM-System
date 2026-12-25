@@ -11,6 +11,7 @@ import {
   FaCalendarAlt,
   FaEnvelope,
   FaHeart,
+  FaHistory,
 } from "react-icons/fa";
 
 export const sidebarMenu = {
@@ -34,6 +35,11 @@ export const sidebarMenu = {
       title: "Reports",
       href: "/admin/reports",
       icon: FaChartBar,
+    },
+    {
+      title: "Audit Logs",
+      href: "/admin/audit-logs",
+      icon: FaHistory,
     },
   ],
 

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Lead from "@/models/Lead";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { createAuditLog } from "@/lib/auditLog";
 
 export async function POST(request) {
   try {
@@ -22,6 +25,22 @@ export async function POST(request) {
     console.log(leadData);
 
     const lead = await Lead.create(leadData);
+    const session = await getServerSession(authOptions);
+
+    await createAuditLog({
+      action: "created",
+      module: "leads",
+      description: "A new lead was created.",
+      user: session?.user?.id || null,
+      targetId: lead._id,
+      targetModel: "Lead",
+      metadata: {
+        source: lead.source,
+        status: lead.status,
+        leadScore: lead.leadScore,
+      },
+      request,
+    });
 
     console.log(lead);
 
