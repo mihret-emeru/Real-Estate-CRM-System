@@ -129,11 +129,13 @@ export async function PUT(request, { params }) {
       await createAuditLog({
         action,
         module: "leads",
-        description: `Lead ${id} was updated. Changed fields: ${changes.join(", ")}.`,
+        description: `Lead ${updatedLead.fullName} was updated. Changed fields: ${changes.join(", ")}.`,
         user: session?.user?.id || null,
         targetId: updatedLead._id,
         targetModel: "Lead",
         metadata: {
+          leadName: updatedLead.fullName,
+          email: updatedLead.email,
           changedFields: changes,
           previousStatus: previousValues.status,
           newStatus: updatedLead.status,

@@ -419,7 +419,10 @@ export default function AdminDashboardPage() {
             ) : (
               auditLogs.map((log, index) => {
                 const targetName =
-                  log.metadata?.targetName || log.targetName || null;
+                  log.metadata?.targetName ||
+                  log.metadata?.name ||
+                  log.targetName ||
+                  null;
 
                 const actorName = log.user?.name || log.userName || "System";
 
