@@ -191,11 +191,14 @@ export async function DELETE(request, { params }) {
       await createAuditLog({
         action: "deleted",
         module: "leads",
-        description: `Lead ${id} was deleted.`,
+        description: `Lead ${deletedLead.fullName} was deleted.`,
         user: session?.user?.id || null,
         targetId: deletedLead._id,
         targetModel: "Lead",
         metadata: {
+          leadName: deletedLead.fullName,
+          targetName: deletedLead.fullName,
+          email: deletedLead.email,
           source: deletedLead.source,
           status: deletedLead.status,
         },

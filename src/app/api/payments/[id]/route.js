@@ -7,6 +7,7 @@ import Payment from "@/models/Payment";
 import Contract from "@/models/Contract";
 
 import { createNotification } from "@/utils/createNotification";
+import { createAuditLog } from "@/lib/auditLog";
 
 export async function GET(request, { params }) {
   try {
@@ -168,6 +169,27 @@ export async function PUT(request, { params }) {
     }
 
     await payment.save();
+
+    await createAuditLog({
+      action:
+        status === "paid"
+          ? "verified"
+          : status === "rejected"
+            ? "rejected"
+            : "review_required",
+      module: "payments",
+      description: `Payment installment #${payment.installmentNumber} was ${status}.`,
+      user: session.user.id,
+      targetId: payment._id,
+      targetModel: "Payment",
+      metadata: {
+        targetName: `Installment #${payment.installmentNumber}`,
+        paymentStatus: status,
+        paidAmount: payment.paidAmount,
+        verificationNotes: payment.verificationNotes,
+      },
+      request,
+    });
 
     // ==========================================
     // SYNC CONTRACT INSTALLMENT STATUS

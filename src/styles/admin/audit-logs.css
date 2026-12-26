@@ -1,6 +1,9 @@
 .admin-audit-logs-page {
   min-height: 100vh;
   padding: 34px;
+  padding-right: 48px;
+  padding-left: 20px;
+  margin-top: -20px;
   color: #26352f;
 }
 
@@ -46,7 +49,7 @@
 .admin-audit-logs-eyebrow {
   margin-bottom: 9px;
   color: #a4864b;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;

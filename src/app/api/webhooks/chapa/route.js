@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
 import Payment from "@/models/Payment";
+import { createAuditLog } from "@/lib/auditLog";
 
 /**
  * Chapa Webhook
@@ -334,6 +335,22 @@ export async function POST(request) {
       payment.verificationNotes = `Currency mismatch. Expected ${expectedCurrency}, received ${receivedCurrency}.`;
 
       await payment.save();
+      await createAuditLog({
+        action: "payment_verified",
+        module: "payments",
+        description: `Payment installment #${payment.installmentNumber} was automatically verified through Chapa.`,
+        user: null,
+        targetId: payment._id,
+        targetModel: "Payment",
+        metadata: {
+          targetName: `Installment #${payment.installmentNumber}`,
+          paymentMethod: "chapa",
+          paymentStatus: payment.paymentStatus,
+          paidAmount: payment.paidAmount,
+          transactionReference: payment.transactionReference,
+        },
+        request,
+      });
 
       return NextResponse.json(
         {

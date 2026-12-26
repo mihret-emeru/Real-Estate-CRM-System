@@ -3,6 +3,9 @@ import connectDB from "@/lib/mongodb";
 import Property from "@/models/Property";
 import User from "@/models/User";
 import { createNotification } from "@/utils/createNotification";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { createAuditLog } from "@/lib/auditLog";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "http://localhost:3001",
@@ -107,10 +110,27 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     await connectDB();
+    const session = await getServerSession(authOptions);
 
     const body = await request.json();
 
     const property = await Property.create(body);
+
+    await createAuditLog({
+      action: "created",
+      module: "properties",
+      description: `Property ${property.title} was created.`,
+      user: session?.user?.id || null,
+      targetId: property._id,
+      targetModel: "Property",
+      metadata: {
+        targetName: property.title,
+        propertyType: property.propertyType,
+        status: property.status,
+        price: property.price,
+      },
+      request,
+    });
 
     // Notify the assigned agent when a property is created.
     if (property.assignedAgent) {

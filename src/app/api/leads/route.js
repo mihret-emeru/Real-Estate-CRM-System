@@ -30,11 +30,14 @@ export async function POST(request) {
     await createAuditLog({
       action: "created",
       module: "leads",
-      description: "A new lead was created.",
+      description: `Lead ${lead.fullName} was created.`,
       user: session?.user?.id || null,
       targetId: lead._id,
       targetModel: "Lead",
       metadata: {
+        leadName: lead.fullName,
+        targetName: lead.fullName,
+        email: lead.email,
         source: lead.source,
         status: lead.status,
         leadScore: lead.leadScore,

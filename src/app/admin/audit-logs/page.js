@@ -181,11 +181,6 @@ export default function AuditLogsPage() {
     <div className="admin-audit-logs-page">
       <div className="admin-audit-logs-header">
         <div className="admin-audit-logs-heading">
-          <Link href="/admin/dashboard" className="admin-audit-logs-back">
-            <FaArrowLeft />
-            <span>Dashboard</span>
-          </Link>
-
           <div className="admin-audit-logs-title-row">
             <div>
               <div className="admin-audit-logs-eyebrow">

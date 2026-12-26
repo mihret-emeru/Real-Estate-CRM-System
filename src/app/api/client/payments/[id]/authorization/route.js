@@ -9,6 +9,7 @@ import User from "@/models/User";
 
 import { getPaymentRestriction } from "@/utils/paymentAuthorization";
 import { createNotification } from "@/utils/createNotification";
+import { createAuditLog } from "@/lib/auditLog";
 
 export async function POST(request, { params }) {
   try {
@@ -114,6 +115,22 @@ export async function POST(request, { params }) {
     };
 
     await payment.save();
+
+    await createAuditLog({
+      action: "authorization_requested",
+      module: "payments",
+      description: `Client requested payment authorization for installment #${payment.installmentNumber}.`,
+      user: session.user.id,
+      targetId: payment._id,
+      targetModel: "Payment",
+      metadata: {
+        targetName: `Installment #${payment.installmentNumber}`,
+        paymentStatus: payment.paymentStatus,
+        authorizationStatus: "pending",
+        requestReason: reason,
+      },
+      request,
+    });
 
     const managers = await User.find({
       role: { $in: ["manager", "admin"] },

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Property from "@/models/Property";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { createAuditLog } from "@/lib/auditLog";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "http://localhost:3001",
@@ -72,11 +75,28 @@ export async function PUT(request, { params }) {
     const { id } = await params;
 
     const body = await request.json();
+    const session = await getServerSession(authOptions);
+    const previousProperty = await Property.findById(id);
 
     const updatedProperty = await Property.findByIdAndUpdate(id, body, {
       new: true,
       runValidators: true,
     }).populate("assignedAgent", "name email phone");
+
+    await createAuditLog({
+      action: "updated",
+      module: "properties",
+      description: `Property ${updatedProperty.title} was updated.`,
+      user: session?.user?.id || null,
+      targetId: updatedProperty._id,
+      targetModel: "Property",
+      metadata: {
+        targetName: updatedProperty.title,
+        previousStatus: previousProperty?.status,
+        newStatus: updatedProperty.status,
+      },
+      request,
+    });
 
     if (!updatedProperty) {
       return NextResponse.json(
@@ -120,10 +140,26 @@ export async function PUT(request, { params }) {
 export async function DELETE(request, { params }) {
   try {
     await connectDB();
+    const session = await getServerSession(authOptions);
 
     const { id } = await params;
 
     const deletedProperty = await Property.findByIdAndDelete(id);
+
+    await createAuditLog({
+      action: "deleted",
+      module: "properties",
+      description: `Property ${deletedProperty.title} was deleted.`,
+      user: session?.user?.id || null,
+      targetId: deletedProperty._id,
+      targetModel: "Property",
+      metadata: {
+        targetName: deletedProperty.title,
+        propertyType: deletedProperty.propertyType,
+        status: deletedProperty.status,
+      },
+      request,
+    });
 
     if (!deletedProperty) {
       return NextResponse.json(

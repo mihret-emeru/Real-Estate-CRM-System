@@ -3,10 +3,14 @@ import connectDB from "@/lib/mongodb";
 import Contract from "@/models/Contract";
 import Property from "@/models/Property";
 import { createNotification } from "@/utils/createNotification";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { createAuditLog } from "@/lib/auditLog";
 
 export async function GET(request, { params }) {
   try {
     await connectDB();
+    const session = await getServerSession(authOptions);
 
     const { id } = await params;
 
@@ -81,6 +85,21 @@ export async function PUT(request, { params }) {
     Object.assign(contract, body);
 
     await contract.save();
+
+    await createAuditLog({
+      action: previousStatus !== contract.status ? "status_changed" : "updated",
+      module: "contracts",
+      description: `Contract ${contract.contractNumber} was updated.`,
+      user: session?.user?.id || null,
+      targetId: contract._id,
+      targetModel: "Contract",
+      metadata: {
+        targetName: contract.contractNumber,
+        previousStatus,
+        newStatus: contract.status,
+      },
+      request,
+    });
 
     // Notify the client about contract cancellation or updates.
     if (contract.client) {
@@ -167,6 +186,7 @@ export async function PUT(request, { params }) {
 export async function DELETE(request, { params }) {
   try {
     await connectDB();
+    const session = await getServerSession(authOptions);
 
     const { id } = await params;
 
@@ -185,6 +205,20 @@ export async function DELETE(request, { params }) {
     }
 
     await Contract.findByIdAndDelete(id);
+
+    await createAuditLog({
+      action: "deleted",
+      module: "contracts",
+      description: `Contract ${contract.contractNumber} was deleted.`,
+      user: session?.user?.id || null,
+      targetId: contract._id,
+      targetModel: "Contract",
+      metadata: {
+        targetName: contract.contractNumber,
+        status: contract.status,
+      },
+      request,
+    });
 
     await Property.findByIdAndUpdate(contract.property, {
       status: "available",

@@ -8,6 +8,7 @@ import User from "@/models/User";
 
 import { createNotification } from "@/utils/createNotification";
 import { getPaymentRestriction } from "@/utils/paymentAuthorization";
+import { createAuditLog } from "@/lib/auditLog";
 
 export async function POST(request, { params }) {
   try {
@@ -198,6 +199,23 @@ export async function POST(request, { params }) {
     payment.verificationNotes = "";
 
     await payment.save();
+
+    await createAuditLog({
+      action: "receipt_uploaded",
+      module: "payments",
+      description: `Payment receipt uploaded for installment #${payment.installmentNumber}.`,
+      user: session.user.id,
+      targetId: payment._id,
+      targetModel: "Payment",
+      metadata: {
+        targetName: `Installment #${payment.installmentNumber}`,
+        paymentMethod: "receipt",
+        paymentStatus: payment.paymentStatus,
+        contractId: payment.contract,
+        propertyId: payment.property,
+      },
+      request,
+    });
 
     // ==========================================
     // Notify client about receipt submission

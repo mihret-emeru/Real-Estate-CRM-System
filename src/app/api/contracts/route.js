@@ -8,12 +8,14 @@ import Payment from "@/models/Payment";
 import generateContractNumber from "@/utils/generateContractNumber";
 import { createNotification } from "@/utils/createNotification";
 import { getUsdToEtbRate } from "@/lib/exchangeRate";
+import { createAuditLog } from "@/lib/auditLog";
 
 import Lead from "@/models/Lead";
 
 export async function POST(request) {
   try {
     await connectDB();
+    const session = await getServerSession(authOptions);
 
     const body = await request.json();
 
@@ -144,6 +146,23 @@ export async function POST(request) {
     // ==========================================
 
     const contract = await Contract.create(contractData);
+
+    await createAuditLog({
+      action: "created",
+      module: "contracts",
+      description: `Contract ${contract.contractNumber} was created for ${property.title}.`,
+      user: session?.user?.id || null,
+      targetId: contract._id,
+      targetModel: "Contract",
+      metadata: {
+        targetName: contract.contractNumber,
+        propertyName: property.title,
+        currency: contract.currency,
+        salePrice: contract.salePrice,
+        status: contract.status,
+      },
+      request,
+    });
 
     // Notify the client when a contract is created.
     if (contract.client) {

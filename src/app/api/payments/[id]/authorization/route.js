@@ -6,6 +6,7 @@ import connectDB from "@/lib/mongodb";
 
 import Payment from "@/models/Payment";
 import { createNotification } from "@/utils/createNotification";
+import { createAuditLog } from "@/lib/auditLog";
 
 export async function PATCH(request, { params }) {
   try {
@@ -94,6 +95,25 @@ export async function PATCH(request, { params }) {
     }
 
     await payment.save();
+
+    await createAuditLog({
+      action:
+        action === "approve"
+          ? "authorization_approved"
+          : "authorization_rejected",
+      module: "payments",
+      description: `Payment authorization was ${action === "approve" ? "approved" : "rejected"} for installment #${payment.installmentNumber}.`,
+      user: session.user.id,
+      targetId: payment._id,
+      targetModel: "Payment",
+      metadata: {
+        targetName: `Installment #${payment.installmentNumber}`,
+        authorizationStatus: payment.paymentAuthorization.status,
+        decisionReason: reason,
+        expiresAt: payment.paymentAuthorization.expiresAt,
+      },
+      request,
+    });
 
     await createNotification({
       recipient: payment.client,

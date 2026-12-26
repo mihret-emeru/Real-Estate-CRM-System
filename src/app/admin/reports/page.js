@@ -68,15 +68,19 @@ export default function AdminReportsPage() {
         params.set("dateRange", filters.dateRange);
       }
 
+      // Prevent the browser or intermediary cache from reusing an old response.
+      params.set("_refresh", Date.now().toString());
+
       const queryString = params.toString();
 
-      const response = await fetch(
-        `/api/admin/reports${queryString ? `?${queryString}` : ""}`,
-        {
-          method: "GET",
-          cache: "no-store",
+      const response = await fetch(`/api/admin/reports?${queryString}`, {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          "Cache-Control": "no-cache",
+          Pragma: "no-cache",
         },
-      );
+      });
 
       const data = await response.json();
 
@@ -125,11 +129,178 @@ export default function AdminReportsPage() {
   }
 
   function handleExport() {
-    window.print();
+    if (!reports.length) {
+      setError("There are no report records to export.");
+      return;
+    }
+
+    const headers = ["Date", "Report", "Category", "Count", "Value"];
+
+    const escapeCSV = (value) => {
+      const text = String(value ?? "");
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const rows = reports.map((report) => [
+      formatReportDate(report.date),
+      report.report || "-",
+      formatLabel(report.category || "other"),
+      Number(report.count || 0),
+      Number(report.value || 0) > 0
+        ? `${formatReportValue(report.value)} ${report.currency || "ETB"}`
+        : "-",
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map(escapeCSV).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `admin-reports-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => {
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      };
+
+      return entities[character];
+    });
   }
 
   function handlePrint() {
-    window.print();
+    if (paginatedReports.length === 0) {
+      setError("There are no reports on the current page to print.");
+      return;
+    }
+
+    const printWindow = window.open("", "_blank", "width=1000,height=700");
+
+    if (!printWindow) {
+      setError("Please allow pop-ups to print the reports.");
+      return;
+    }
+
+    const tableRows = paginatedReports
+      .map(
+        (report) => `
+        <tr>
+          <td>${formatReportDate(report.date)}</td>
+          <td>${escapeHtml(report.report || "-")}</td>
+          <td>${escapeHtml(formatLabel(report.category || "other"))}</td>
+          <td>${Number(report.count || 0).toLocaleString()}</td>
+          <td>
+            ${
+              Number(report.value || 0) > 0
+                ? `${escapeHtml(formatReportValue(report.value))} ${escapeHtml(report.currency || "ETB")}`
+                : "-"
+            }
+          </td>
+        </tr>
+      `,
+      )
+      .join("");
+
+    printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Reports - Page ${reportPage}</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            color: #26352f;
+          }
+
+          h1 {
+            color: #02483e;
+            margin-bottom: 5px;
+          }
+
+          .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+          }
+
+          th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+          }
+
+          th {
+            background: #e9eee9;
+            color: #02483e;
+          }
+
+          tr {
+            page-break-inside: avoid;
+          }
+
+          @page {
+            size: landscape;
+            margin: 15mm;
+          }
+        </style>
+      </head>
+      <body>
+        <h1>Real Estate CRM - Reports</h1>
+        <p class="subtitle">
+          Page ${reportPage} | Showing ${displayedStart}–${displayedEnd}
+          of ${reports.length} reports
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Report</th>
+              <th>Category</th>
+              <th>Count</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </body>
+    </html>
+  `);
+
+    printWindow.document.close();
+    printWindow.focus();
+
+    printWindow.onload = () => {
+      printWindow.print();
+    };
   }
 
   function formatReportDate(date) {
@@ -582,7 +753,10 @@ export default function AdminReportsPage() {
         </div>
       </section>
 
-      <section className="admin-reports-section">
+      <section
+        className="admin-reports-section admin-reports-print-area"
+        id="admin-reports-print-area"
+      >
         <div className="admin-reports-section-header">
           <div>
             <h2>Reports Table</h2>

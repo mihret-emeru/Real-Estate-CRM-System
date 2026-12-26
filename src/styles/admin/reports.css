@@ -510,3 +510,91 @@
     font-size: 13px;
   }
 }
+/* Print only the Reports Table */
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #admin-reports-print-area,
+  #admin-reports-print-area * {
+    visibility: visible !important;
+  }
+
+  #admin-reports-print-area {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table-wrapper {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table-responsive {
+    overflow: visible !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table thead {
+    display: table-header-group !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table tbody {
+    display: table-row-group !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table th,
+  #admin-reports-print-area .admin-reports-table td {
+    padding: 9px !important;
+    white-space: normal !important;
+    color: #222 !important;
+  }
+
+  #admin-reports-print-area .admin-reports-table th {
+    background: #eee !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #admin-reports-print-area .admin-reports-pagination,
+  #admin-reports-print-area .admin-reports-pagination-info {
+    display: none !important;
+  }
+}
