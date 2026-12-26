@@ -193,10 +193,6 @@ async function getSalesReport(start, end, currentUsdToEtbRate) {
     (contract) => contract.status === "signed",
   ).length;
 
-  const completed = contracts.filter(
-    (contract) => contract.status === "completed",
-  ).length;
-
   const pending = contracts.filter(
     (contract) => contract.status === "pending_signature",
   ).length;
@@ -253,7 +249,7 @@ async function getSalesReport(start, end, currentUsdToEtbRate) {
 
     status: {
       signed,
-      completed,
+
       pending,
       cancelled,
     },
@@ -286,16 +282,12 @@ async function getPropertyReport(start, end) {
     (property) => property.status === "available",
   ).length;
 
-  const pending = properties.filter(
-    (property) => property.status === "pending",
+  const reserved = properties.filter(
+    (property) => property.status === "reserved",
   ).length;
 
   const sold = properties.filter(
     (property) => property.status === "sold",
-  ).length;
-
-  const rented = properties.filter(
-    (property) => property.status === "rented",
   ).length;
 
   const propertyTypes = {};
@@ -311,9 +303,8 @@ async function getPropertyReport(start, end) {
 
     status: {
       available,
-      pending,
+      reserved,
       sold,
-      rented,
     },
 
     types: Object.entries(propertyTypes).map(([type, count]) => ({
@@ -380,7 +371,7 @@ async function getLeadReport(start, end) {
       report: lead.fullName || "Lead",
       category: "Leads",
       count: 1,
-      value: Number(lead.leadScore) || 0,
+      value: null,
     })),
   };
 }
@@ -456,10 +447,12 @@ async function getFinancialReport(start, end) {
 
   const payments = await Payment.find(dateFilter)
     .select(
-      "expectedAmount paidAmount paymentStatus property client createdAt dueDate",
+      "contract installmentNumber expectedAmount paidAmount paymentStatus property client lead createdAt dueDate",
     )
     .populate("property", "title currency")
     .populate("client", "name email")
+    .populate("lead", "fullName")
+    .populate("contract", "currency exchangeRateToETB")
     .sort({ createdAt: -1 })
     .lean();
 
@@ -495,14 +488,28 @@ async function getFinancialReport(start, end) {
 
     pendingAmount,
 
-    rows: payments.map((payment) => ({
-      _id: payment._id,
-      date: payment.createdAt,
-      report: payment.property?.title || "Payment",
-      category: "Financial",
-      count: 1,
-      value: Number(payment.paidAmount) || 0,
-    })),
+    rows: payments.map((payment) => {
+      const propertyName = payment.property?.title || "Property";
+
+      const clientName =
+        payment.client?.name || payment.lead?.fullName || "Client";
+
+      const installmentNumber = payment.installmentNumber || "-";
+
+      const currency = String(
+        payment.contract?.currency || payment.property?.currency || "ETB",
+      ).toUpperCase();
+
+      return {
+        _id: payment._id,
+        date: payment.createdAt,
+        report: `${propertyName} - ${clientName} - Installment #${installmentNumber}`,
+        category: "Financial",
+        count: 1,
+        value: Number(payment.paidAmount ?? 0),
+        currency,
+      };
+    }),
   };
 }
 
@@ -593,7 +600,7 @@ export async function GET(request) {
 
     const [overview, sales, properties, leads, agents, financial] =
       await Promise.all([
-        getOverview(start, end),
+        getOverview(start, end, exchangeRate.rate),
         getSalesReport(start, end, exchangeRate.rate),
         getPropertyReport(start, end),
         getLeadReport(start, end),

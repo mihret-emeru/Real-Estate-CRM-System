@@ -10,6 +10,10 @@ import {
   FaSearch,
   FaChevronLeft,
   FaChevronRight,
+  FaClock,
+  FaCalendarCheck,
+  FaCalendarDay,
+  FaCheckCircle,
 } from "react-icons/fa";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
@@ -27,6 +31,7 @@ export default function AgentAppointmentsPage() {
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [agentNote, setAgentNote] = useState("");
+  const [isRescheduling, setIsRescheduling] = useState(false);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -145,27 +150,32 @@ export default function AgentAppointmentsPage() {
   }
 
   async function handleReschedule() {
-    if (!selectedRequest) return;
+    if (!selectedRequest || isRescheduling) return;
 
     if (!scheduledDate || !scheduledTime) {
       alert("Please select a date and time.");
       return;
     }
 
-    const success = await updateRequest(selectedRequest._id, {
-      status: "accepted",
-      scheduledDate,
-      scheduledTime,
-      agentNote,
-    });
+    setIsRescheduling(true);
 
-    if (success) {
-      setShowRescheduleModal(false);
-      setSelectedRequest(null);
-      alert("Appointment rescheduled.");
+    try {
+      const success = await updateRequest(selectedRequest._id, {
+        status: "accepted",
+        scheduledDate,
+        scheduledTime,
+        agentNote,
+      });
+
+      if (success) {
+        setShowRescheduleModal(false);
+        setSelectedRequest(null);
+        alert("Appointment rescheduled.");
+      }
+    } finally {
+      setIsRescheduling(false);
     }
   }
-
   function openView(request) {
     setSelectedRequest(request);
     setShowViewModal(true);
@@ -327,23 +337,43 @@ export default function AgentAppointmentsPage() {
 
       <div className="agent-appointment-summary">
         <div className="agent-appointment-summary-card">
-          <span>Pending Requests</span>
-          <strong>{pendingCount}</strong>
+          <div className="summary-icon pending-icon">
+            <FaClock />
+          </div>
+          <div className="summary-card-content">
+            <span>Pending Requests</span>
+            <strong>{pendingCount}</strong>
+          </div>
         </div>
 
         <div className="agent-appointment-summary-card">
-          <span>Accepted</span>
-          <strong>{acceptedCount}</strong>
+          <div className="summary-icon accepted-icon">
+            <FaCalendarCheck />
+          </div>
+          <div className="summary-card-content">
+            <span>Accepted</span>
+            <strong>{acceptedCount}</strong>
+          </div>
         </div>
 
         <div className="agent-appointment-summary-card">
-          <span>Today</span>
-          <strong>{todayCount}</strong>
+          <div className="summary-icon today-icon">
+            <FaCalendarDay />
+          </div>
+          <div className="summary-card-content">
+            <span>Today</span>
+            <strong>{todayCount}</strong>
+          </div>
         </div>
 
         <div className="agent-appointment-summary-card">
-          <span>Completed</span>
-          <strong>{completedCount}</strong>
+          <div className="summary-icon completed-icon">
+            <FaCheckCircle />
+          </div>
+          <div className="summary-card-content">
+            <span>Completed</span>
+            <strong>{completedCount}</strong>
+          </div>
         </div>
       </div>
 
@@ -834,8 +864,9 @@ export default function AgentAppointmentsPage() {
                 type="button"
                 className="save-reschedule-btn"
                 onClick={handleReschedule}
+                disabled={isRescheduling}
               >
-                Save Reschedule
+                {isRescheduling ? "Rescheduling..." : "Save Reschedule"}
               </button>
             </div>
           </div>

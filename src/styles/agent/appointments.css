@@ -42,25 +42,70 @@
 }
 
 .agent-appointment-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   padding: 22px;
   border: 1px solid #e8e3d8;
   border-radius: 12px;
   background: #fff;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.agent-appointment-summary-card span {
-  display: block;
-  text-align: center;
-  margin-bottom: 8px;
+.agent-appointment-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(45, 52, 45, 0.07);
+}
+
+.summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.pending-icon {
+  background: #fff4d6;
+  color: #c69b29;
+}
+
+.accepted-icon {
+  background: #e7f3e9;
+  color: #347345;
+}
+
+.today-icon {
+  background: #eaf1fb;
+  color: #3b6da8;
+}
+
+.completed-icon {
+  background: #e8f5f1;
+  color: #16836f;
+}
+
+.summary-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-card-content span {
   color: #1f6764;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.agent-appointment-summary-card strong {
-  display: block;
-  text-align: center;
+.summary-card-content strong {
   color: #6f7c72;
-  font-size: 22px;
+  font-size: 23px;
+  line-height: 1;
 }
 
 .agent-appointments-toolbar {
@@ -620,9 +665,10 @@
 }
 
 .agent-reschedule-property {
-  margin: -10px 0 25px;
+  margin: 8px 0 25px;
   color: #888;
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .appointment-form {

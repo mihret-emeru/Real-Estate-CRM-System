@@ -163,11 +163,38 @@ export async function GET() {
       ).length,
     };
 
+    // Use Ethiopia's local calendar date (UTC+3).
+    const now = new Date();
+
+    const ethiopiaTime = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+
+    const todayStart =
+      Date.UTC(
+        ethiopiaTime.getUTCFullYear(),
+        ethiopiaTime.getUTCMonth(),
+        ethiopiaTime.getUTCDate(),
+      ) -
+      3 * 60 * 60 * 1000;
+
+    const yesterdayStart = todayStart - 24 * 60 * 60 * 1000;
+    const tomorrowStart = todayStart + 24 * 60 * 60 * 1000;
+
     const upcomingAppointments = viewingRequests
-      .filter((request) => ["pending", "accepted"].includes(request.status))
+      .filter((request) => {
+        const appointmentDate = request.scheduledDate || request.requestedDate;
+
+        if (!appointmentDate) return false;
+
+        const date = new Date(appointmentDate);
+
+        return (
+          ["pending", "accepted"].includes(request.status) &&
+          date >= new Date(yesterdayStart) &&
+          date < new Date(tomorrowStart)
+        );
+      })
       .sort((a, b) => {
         const dateA = new Date(a.scheduledDate || a.requestedDate);
-
         const dateB = new Date(b.scheduledDate || b.requestedDate);
 
         return dateA - dateB;

@@ -519,12 +519,17 @@ export default function ClientMessageChatPage() {
           <div>
             <strong>{getViewingStatusText()}</strong>
 
-            {viewingRequest.requestedDate && (
+            {(viewingRequest.scheduledDate || viewingRequest.requestedDate) && (
               <span>
-                {formatDate(viewingRequest.requestedDate)}
+                {formatDate(
+                  viewingRequest.scheduledDate || viewingRequest.requestedDate,
+                )}
 
-                {viewingRequest.requestedTime &&
-                  ` at ${viewingRequest.requestedTime}`}
+                {(viewingRequest.scheduledTime ||
+                  viewingRequest.requestedTime) &&
+                  ` at ${
+                    viewingRequest.scheduledTime || viewingRequest.requestedTime
+                  }`}
               </span>
             )}
           </div>

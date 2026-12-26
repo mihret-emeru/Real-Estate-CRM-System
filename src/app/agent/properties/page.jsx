@@ -10,6 +10,11 @@ import {
   FaRulerCombined,
   FaHeart,
   FaMapMarkerAlt,
+  FaTimes,
+  FaUser,
+  FaEnvelope,
+  FaPhone,
+  FaCalendarAlt,
 } from "react-icons/fa";
 
 import "@/styles/agent/assigned-properties.css";
@@ -18,6 +23,8 @@ export default function AgentAssignedPropertiesPage() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedInterestProperty, setSelectedInterestProperty] =
+    useState(null);
 
   useEffect(() => {
     async function loadProperties() {
@@ -194,16 +201,209 @@ export default function AgentAssignedPropertiesPage() {
                     View Property
                   </Link>
 
-                  <Link
-                    href={`/agent/leads?property=${property._id}`}
+                  <button
+                    type="button"
                     className="agent-view-interest-btn"
+                    onClick={() => setSelectedInterestProperty(property)}
                   >
                     View Interest
-                  </Link>
+                  </button>
                 </div>
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {selectedInterestProperty && (
+        <div
+          className="agent-interest-modal-overlay"
+          onClick={() => setSelectedInterestProperty(null)}
+        >
+          <div
+            className="agent-interest-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="agent-interest-modal-header">
+              <div>
+                <span>PROPERTY INTEREST</span>
+                <h2>Interest Details</h2>
+                <p>{selectedInterestProperty.title}</p>
+              </div>
+
+              <button
+                type="button"
+                className="agent-interest-modal-close"
+                onClick={() => setSelectedInterestProperty(null)}
+                aria-label="Close modal"
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="agent-interest-summary">
+              <div>
+                <FaUser />
+                <strong>
+                  {selectedInterestProperty.interestDetails?.leads?.length || 0}
+                </strong>
+                <span>Interested Clients</span>
+              </div>
+
+              <div>
+                <FaHeart />
+                <strong>
+                  {selectedInterestProperty.interestDetails?.savedBy?.length ||
+                    0}
+                </strong>
+                <span>Saved This Property</span>
+              </div>
+            </div>
+
+            {/* Interested clients from the Leads collection */}
+            <section className="agent-interest-section">
+              <div className="agent-interest-section-heading">
+                <h3>Interested Clients</h3>
+                <span>
+                  {selectedInterestProperty.interestDetails?.leads?.length || 0}
+                </span>
+              </div>
+
+              {selectedInterestProperty.interestDetails?.leads?.length > 0 ? (
+                <div className="agent-interest-list">
+                  {selectedInterestProperty.interestDetails.leads.map(
+                    (lead) => (
+                      <article className="agent-interest-client" key={lead._id}>
+                        <div className="agent-interest-client-top">
+                          <div className="agent-interest-avatar">
+                            <FaUser />
+                          </div>
+
+                          <div className="agent-interest-client-info">
+                            <h4>{lead.name || "Unknown Client"}</h4>
+                            <span>{lead.source?.replaceAll("_", " ")}</span>
+                          </div>
+
+                          <span
+                            className={`agent-interest-status ${lead.status}`}
+                          >
+                            {lead.status}
+                          </span>
+                        </div>
+
+                        <div className="agent-interest-contact">
+                          {lead.email && (
+                            <span>
+                              <FaEnvelope />
+                              {lead.email}
+                            </span>
+                          )}
+
+                          {lead.phone && (
+                            <span>
+                              <FaPhone />
+                              {lead.phone}
+                            </span>
+                          )}
+
+                          <span>
+                            <FaCalendarAlt />
+                            {lead.createdAt
+                              ? new Date(lead.createdAt).toLocaleDateString()
+                              : "Date unavailable"}
+                          </span>
+                        </div>
+
+                        <div className="agent-interest-lead-score">
+                          Lead Score: <strong>{lead.leadScore ?? 0}</strong>
+                        </div>
+
+                        {lead.notes && (
+                          <p className="agent-interest-notes">{lead.notes}</p>
+                        )}
+                      </article>
+                    ),
+                  )}
+                </div>
+              ) : (
+                <div className="agent-interest-empty">
+                  No clients have submitted an interest request for this
+                  property.
+                </div>
+              )}
+            </section>
+
+            {/* Actual clients who saved the property */}
+            <section className="agent-interest-section">
+              <div className="agent-interest-section-heading">
+                <h3>Clients Who Saved This Property</h3>
+                <span>
+                  {selectedInterestProperty.interestDetails?.savedBy?.length ||
+                    0}
+                </span>
+              </div>
+
+              {selectedInterestProperty.interestDetails?.savedBy?.length > 0 ? (
+                <div className="agent-interest-list">
+                  {selectedInterestProperty.interestDetails.savedBy.map(
+                    (client) => (
+                      <article
+                        className="agent-interest-client"
+                        key={client._id}
+                      >
+                        <div className="agent-interest-client-top">
+                          <div className="agent-interest-avatar saved">
+                            <FaHeart />
+                          </div>
+
+                          <div className="agent-interest-client-info">
+                            <h4>{client.name}</h4>
+                            <span>Saved property</span>
+                          </div>
+                        </div>
+
+                        <div className="agent-interest-contact">
+                          {client.email && (
+                            <span>
+                              <FaEnvelope />
+                              {client.email}
+                            </span>
+                          )}
+
+                          {client.phone && (
+                            <span>
+                              <FaPhone />
+                              {client.phone}
+                            </span>
+                          )}
+
+                          <span>
+                            <FaCalendarAlt />
+                            {client.savedAt
+                              ? new Date(client.savedAt).toLocaleDateString()
+                              : "Date unavailable"}
+                          </span>
+                        </div>
+                      </article>
+                    ),
+                  )}
+                </div>
+              ) : (
+                <div className="agent-interest-empty">
+                  No clients have saved this property yet.
+                </div>
+              )}
+            </section>
+
+            <div className="agent-interest-modal-footer">
+              <button
+                type="button"
+                onClick={() => setSelectedInterestProperty(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

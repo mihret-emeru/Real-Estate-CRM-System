@@ -76,10 +76,6 @@ export default function AgentContractRequestsPage() {
 
   return (
     <div className="agent-contract-requests-page">
-      <div className="agent-contract-requests-top">
-        <BackLink href="/agent/leads" label="Back to Leads" />
-      </div>
-
       <div className="agent-contract-requests-header">
         <div>
           <span>AGENT WORKSPACE</span>

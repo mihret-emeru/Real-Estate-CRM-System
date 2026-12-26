@@ -146,9 +146,7 @@ export default function AdminReportsPage() {
       report.report || "-",
       formatLabel(report.category || "other"),
       Number(report.count || 0),
-      Number(report.value || 0) > 0
-        ? `${formatReportValue(report.value)} ${report.currency || "ETB"}`
-        : "-",
+      formatReportAmount(report),
     ]);
 
     const csvContent = [headers, ...rows]
@@ -210,11 +208,7 @@ export default function AdminReportsPage() {
           <td>${escapeHtml(formatLabel(report.category || "other"))}</td>
           <td>${Number(report.count || 0).toLocaleString()}</td>
           <td>
-            ${
-              Number(report.value || 0) > 0
-                ? `${escapeHtml(formatReportValue(report.value))} ${escapeHtml(report.currency || "ETB")}`
-                : "-"
-            }
+         ${escapeHtml(formatReportAmount(report))}
           </td>
         </tr>
       `,
@@ -328,6 +322,14 @@ export default function AdminReportsPage() {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     });
+  }
+
+  function formatReportAmount(report) {
+    if (report.value === null || report.value === undefined) {
+      return "-";
+    }
+
+    return `${formatReportValue(report.value)} ${report.currency || "ETB"}`;
   }
 
   function formatLabel(value) {
@@ -819,11 +821,7 @@ export default function AdminReportsPage() {
 
                         <td>
                           <span className="admin-report-value">
-                            {Number(report.value || 0) > 0
-                              ? `${formatReportValue(report.value)} ${
-                                  report.currency || "ETB"
-                                }`
-                              : "-"}
+                            {formatReportAmount(report)}
                           </span>
                         </td>
                       </tr>
