@@ -85,7 +85,7 @@ export default function PublicPropertyPage() {
   }).toString()}`;
 
   return (
-    <div className="property-details-page public-property-page">
+    <div className="public-property-page">
       <div className="property-details-header">
         <div>
           <span className={`property-status ${property.status}`}>

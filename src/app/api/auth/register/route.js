@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import Lead from "@/models/Lead";
 import { LEAD_SCORE } from "@/utils/leadScore";
 import { isValidPhoneNumber } from "libphonenumber-js";
+import mongoose from "mongoose";
+import Property from "@/models/Property";
 
 export async function POST(request) {
   try {
@@ -23,6 +25,8 @@ export async function POST(request) {
       minBudget,
       maxBudget,
       currency,
+      propertyId,
+      conversion,
     } = body;
 
     // Check required fields
@@ -94,6 +98,34 @@ export async function POST(request) {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    let qrProperty = null;
+
+    if (conversion === "qr_code") {
+      if (!propertyId || !mongoose.Types.ObjectId.isValid(propertyId)) {
+        return Response.json(
+          {
+            success: false,
+            message: "Invalid QR property reference.",
+          },
+          { status: 400 },
+        );
+      }
+
+      qrProperty = await Property.findById(propertyId).select(
+        "_id assignedAgent status",
+      );
+
+      if (!qrProperty) {
+        return Response.json(
+          {
+            success: false,
+            message: "The property associated with this QR code was not found.",
+          },
+          { status: 404 },
+        );
+      }
+    }
+
     // Create new client
     const user = await User.create({
       name,
@@ -111,15 +143,27 @@ export async function POST(request) {
       currency,
     });
 
-    // Create automatic lead
+    // Create automatic lead and preserve QR property attribution.
     await Lead.create({
       fullName: user.name,
       email: user.email,
       phone: user.phone,
-      source: "client_registration",
+      source: conversion === "qr_code" ? "qr_code" : "client_registration",
       status: "new",
       leadScore: LEAD_SCORE.CLIENT_REGISTRATION,
       client: user._id,
+
+      ...(qrProperty && {
+        interestedProperty: qrProperty._id,
+        createdBy: qrProperty.assignedAgent || undefined,
+        notes: `Client registered through the QR Code for property ${qrProperty._id}.`,
+        activities: [
+          {
+            type: "created",
+            message: `Lead created through QR Code for property ${qrProperty._id}.`,
+          },
+        ],
+      }),
     });
 
     return Response.json(

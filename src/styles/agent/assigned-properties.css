@@ -250,13 +250,14 @@
 
 .agent-property-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 18px;
 }
 
 .agent-view-property-btn,
-.agent-view-interest-btn {
+.agent-view-interest-btn,
+.agent-view-qr-btn {
   min-height: 42px;
   display: flex;
   align-items: center;
@@ -733,5 +734,184 @@
   .agent-interest-contact {
     flex-direction: column;
     gap: 9px;
+  }
+}
+/* ========================================
+   AGENT PROPERTY QR CODE MODAL
+======================================== */
+
+.agent-view-qr-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid #a88945;
+  border-radius: 8px;
+  background: #fffdf9;
+  color: #8b713e;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.agent-view-qr-btn:hover {
+  background: #a88945;
+  color: #ffffff;
+}
+
+.agent-qr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 32, 26, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.agent-qr-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 30px;
+  border: 1px solid #e8dfd2;
+  border-radius: 16px;
+  background: #fffdf9;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.agent-qr-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e8dfd2;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #526258;
+  cursor: pointer;
+}
+
+.agent-qr-close:hover {
+  background: #26382f;
+  color: #ffffff;
+}
+
+.agent-qr-header > span {
+  color: #a88945;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.agent-qr-header h2 {
+  margin: 9px 0;
+  color: #26382f;
+  font-family: "Playfair Display", serif;
+  font-size: 24px;
+}
+
+.agent-qr-header p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.agent-qr-image-container {
+  width: 260px;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24px auto 14px;
+  padding: 12px;
+  border: 1px solid #e8dfd2;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.agent-qr-image-container img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.agent-qr-image-container p {
+  color: #777;
+  font-size: 13px;
+}
+
+.agent-qr-error {
+  color: #a85d5d !important;
+}
+
+.agent-qr-instruction {
+  max-width: 320px;
+  margin: 0 auto 22px;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.agent-qr-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.agent-qr-actions button {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #26382f;
+  border-radius: 8px;
+  background: #26382f;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agent-qr-actions button:hover {
+  background: #344c40;
+}
+
+.agent-qr-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .agent-property-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .agent-qr-modal {
+    padding: 25px 16px;
+  }
+
+  .agent-qr-image-container {
+    width: 230px;
+    min-height: 230px;
+  }
+
+  .agent-qr-actions {
+    grid-template-columns: 1fr;
   }
 }

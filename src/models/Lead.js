@@ -38,6 +38,7 @@ const leadSchema = new mongoose.Schema(
         "website",
         "facebook",
         "client_registration",
+        "qr_code",
         "phone_call",
         "office_visit",
         "referral",

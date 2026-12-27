@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import QRCode from "qrcode";
 
 import {
   FaBed,
@@ -15,6 +16,10 @@ import {
   FaEnvelope,
   FaPhone,
   FaCalendarAlt,
+  FaQrcode,
+  FaDownload,
+  FaPrint,
+  FaCopy,
 } from "react-icons/fa";
 
 import "@/styles/agent/assigned-properties.css";
@@ -25,6 +30,128 @@ export default function AgentAssignedPropertiesPage() {
   const [error, setError] = useState("");
   const [selectedInterestProperty, setSelectedInterestProperty] =
     useState(null);
+  const [selectedQrProperty, setSelectedQrProperty] = useState(null);
+  const [qrImage, setQrImage] = useState("");
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState("");
+
+  const openQrModal = async (property) => {
+    try {
+      setSelectedQrProperty(property);
+      setQrImage("");
+      setQrError("");
+      setQrLoading(true);
+
+      const propertyUrl = `${window.location.origin}/properties/${property._id}`;
+
+      const qrData = await QRCode.toDataURL(propertyUrl, {
+        width: 400,
+        margin: 2,
+        errorCorrectionLevel: "H",
+        color: {
+          dark: "#26382f",
+          light: "#ffffff",
+        },
+      });
+
+      setQrImage(qrData);
+    } catch (error) {
+      console.error("QR Code generation failed:", error);
+      setQrError("Unable to generate QR Code. Please try again.");
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  const closeQrModal = () => {
+    setSelectedQrProperty(null);
+    setQrImage("");
+    setQrError("");
+  };
+
+  const downloadQrCode = () => {
+    if (!qrImage || !selectedQrProperty) return;
+
+    const link = document.createElement("a");
+    link.href = qrImage;
+    link.download = `QR-${selectedQrProperty.title.replace(
+      /[^a-z0-9]/gi,
+      "-",
+    )}.png`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const copyPropertyLink = async () => {
+    if (!selectedQrProperty) return;
+
+    const propertyUrl = `${window.location.origin}/properties/${selectedQrProperty._id}`;
+
+    try {
+      await navigator.clipboard.writeText(propertyUrl);
+      alert("Property link copied successfully!");
+    } catch (error) {
+      console.error("Copy link failed:", error);
+      alert("Unable to copy the property link.");
+    }
+  };
+
+  const printQrCode = () => {
+    if (!qrImage || !selectedQrProperty) return;
+
+    const printWindow = window.open("", "_blank", "width=600,height=700");
+
+    if (!printWindow) {
+      alert("Please allow pop-ups to print the QR Code.");
+      return;
+    }
+
+    printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Property QR Code</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px;
+            color: #26382f;
+          }
+          img {
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+          }
+          h2 {
+            font-size: 22px;
+          }
+          p {
+            color: #777;
+          }
+          @media print {
+            body { padding: 20px; }
+          }
+        </style>
+      </head>
+      <body>
+        <h2>${selectedQrProperty.title.replace(/[<>&"']/g, "")}</h2>
+        <p>Scan to view property details</p>
+        <img src="${qrImage}" alt="Property QR Code" />
+        <p>Real Estate CRM System</p>
+        <script>
+          window.onload = function() {
+            window.print();
+          };
+        </script>
+      </body>
+    </html>
+  `);
+
+    printWindow.document.close();
+  };
 
   useEffect(() => {
     async function loadProperties() {
@@ -207,6 +334,14 @@ export default function AgentAssignedPropertiesPage() {
                     onClick={() => setSelectedInterestProperty(property)}
                   >
                     View Interest
+                  </button>
+                  <button
+                    type="button"
+                    className="agent-view-qr-btn"
+                    onClick={() => openQrModal(property)}
+                  >
+                    <FaQrcode />
+                    QR Code
                   </button>
                 </div>
               </div>
@@ -401,6 +536,73 @@ export default function AgentAssignedPropertiesPage() {
                 onClick={() => setSelectedInterestProperty(null)}
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedQrProperty && (
+        <div className="agent-qr-modal-overlay" onClick={closeQrModal}>
+          <div
+            className="agent-qr-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="agent-qr-close"
+              onClick={closeQrModal}
+              aria-label="Close QR Code modal"
+            >
+              <FaTimes />
+            </button>
+
+            <div className="agent-qr-header">
+              <span>PROPERTY SHARING</span>
+              <h2>Property QR Code</h2>
+              <p>{selectedQrProperty.title}</p>
+            </div>
+
+            <div className="agent-qr-image-container">
+              {qrLoading ? (
+                <p>Generating QR Code...</p>
+              ) : qrError ? (
+                <p className="agent-qr-error">{qrError}</p>
+              ) : qrImage ? (
+                <img
+                  src={qrImage}
+                  alt={`QR Code for ${selectedQrProperty.title}`}
+                />
+              ) : null}
+            </div>
+
+            <p className="agent-qr-instruction">
+              Scan this QR Code with a phone camera to view the property
+              details.
+            </p>
+
+            <div className="agent-qr-actions">
+              <button
+                type="button"
+                onClick={downloadQrCode}
+                disabled={!qrImage || qrLoading}
+              >
+                <FaDownload />
+                Download
+              </button>
+
+              <button
+                type="button"
+                onClick={printQrCode}
+                disabled={!qrImage || qrLoading}
+              >
+                <FaPrint />
+                Print
+              </button>
+
+              <button type="button" onClick={copyPropertyLink}>
+                <FaCopy />
+                Copy Link
               </button>
             </div>
           </div>

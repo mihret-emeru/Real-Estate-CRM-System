@@ -23,6 +23,8 @@ export default function RegisterForm({ propertyId, conversion, returnTo }) {
     minBudget: "",
     maxBudget: "",
     currency: "ETB",
+    propertyId: conversion === "qr_code" ? propertyId : null,
+    conversion,
   });
 
   const [error, setError] = useState("");
