@@ -1,34 +1,31 @@
 "use client";
 
-import Link from "next/link";
 import { FaEye, FaEdit, FaComments } from "react-icons/fa";
+
+import ActionsDropdown from "@/components/common/ActionsDropdown";
+
+import "@/styles/actions-dropdown.css";
 
 export default function AgentLeadActions({ leadId }) {
   return (
-    <div className="agent-lead-actions">
-      <Link
-        href={`/agent/leads/${leadId}`}
-        className="agent-lead-view-btn"
-        aria-label="View lead"
-      >
-        <FaEye />
-      </Link>
-
-      <Link
-        href={`/agent/leads/${leadId}/edit`}
-        className="agent-lead-edit-btn"
-        aria-label="Edit lead"
-      >
-        <FaEdit />
-      </Link>
-
-      <Link
-        href={`/agent/leads/${leadId}/message`}
-        className="agent-lead-message-btn"
-        aria-label="Message client"
-      >
-        <FaComments />
-      </Link>
-    </div>
+    <ActionsDropdown
+      actions={[
+        {
+          label: "View",
+          icon: FaEye,
+          href: `/agent/leads/${leadId}`,
+        },
+        {
+          label: "Edit",
+          icon: FaEdit,
+          href: `/agent/leads/${leadId}/edit`,
+        },
+        {
+          label: "Message",
+          icon: FaComments,
+          href: `/agent/leads/${leadId}/message`,
+        },
+      ]}
+    />
   );
 }

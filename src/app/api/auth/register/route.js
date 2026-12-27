@@ -112,7 +112,7 @@ export async function POST(request) {
       }
 
       qrProperty = await Property.findById(propertyId).select(
-        "_id assignedAgent status",
+        "_id title assignedAgent status",
       );
 
       if (!qrProperty) {
@@ -156,11 +156,11 @@ export async function POST(request) {
       ...(qrProperty && {
         interestedProperty: qrProperty._id,
         createdBy: qrProperty.assignedAgent || undefined,
-        notes: `Client registered through the QR Code for property ${qrProperty._id}.`,
+        notes: `Client registered through the QR Code for property ${qrProperty.title}.`,
         activities: [
           {
             type: "created",
-            message: `Lead created through QR Code for property ${qrProperty._id}.`,
+            message: `Lead created through QR Code for property ${qrProperty.title}.`,
           },
         ],
       }),

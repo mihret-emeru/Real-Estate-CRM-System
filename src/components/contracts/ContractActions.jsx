@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import "@/styles/contract-actions.css";
-
 import { FaEye, FaEdit, FaTrash, FaDownload, FaBan } from "react-icons/fa";
+
+import ActionsDropdown from "@/components/common/ActionsDropdown";
+import "@/styles/actions-dropdown.css";
 
 export default function ContractActions({ contract, onDelete }) {
   async function handleCancel() {
@@ -30,6 +30,7 @@ export default function ContractActions({ contract, onDelete }) {
         alert(data.message);
         return;
       }
+
       window.location.reload();
     } catch (error) {
       console.error(error);
@@ -37,56 +38,47 @@ export default function ContractActions({ contract, onDelete }) {
     }
   }
 
-  return (
-    <div className="contract-actions">
-      {/* View */}
-      <Link
-        href={`/manager/contracts/${contract._id}`}
-        className="contract-view-btn"
-      >
-        <FaEye />
-      </Link>
+  const actions = [
+    {
+      label: "View",
+      icon: FaEye,
+      href: `/manager/contracts/${contract._id}`,
+    },
+  ];
 
-      {/* Generated Contract */}
-      {contract.contractType === "generated" && (
-        <Link
-          href={`/manager/contracts/${contract._id}/edit`}
-          className="contract-edit-btn"
-        >
-          <FaEdit />
-        </Link>
-      )}
+  // Generated contract actions
+  if (contract.contractType === "generated") {
+    actions.push({
+      label: "Edit",
+      icon: FaEdit,
+      href: `/manager/contracts/${contract._id}/edit`,
+    });
+  }
 
-      {/* Uploaded Contract */}
-      {contract.contractType === "uploaded" && contract.document?.fileUrl && (
-        <a
-          href={`/api/contracts/${contract._id}/uploaded-download`}
-          className="contract-download-btn"
-          title="Download Contract"
-        >
-          <FaDownload />
-        </a>
-      )}
+  // Uploaded contract actions
+  if (contract.contractType === "uploaded" && contract.document?.fileUrl) {
+    actions.push({
+      label: "Download",
+      icon: FaDownload,
+      href: `/api/contracts/${contract._id}/uploaded-download`,
+    });
+  }
 
-      {/* Cancel */}
-      {contract.status !== "cancelled" && contract.status !== "completed" && (
-        <button
-          type="button"
-          className="contract-cancel-btn"
-          onClick={handleCancel}
-          title="Cancel Contract"
-        >
-          <FaBan />
-        </button>
-      )}
+  // Cancel action for eligible contracts
+  if (contract.status !== "cancelled" && contract.status !== "completed") {
+    actions.push({
+      label: "Cancel",
+      icon: FaBan,
+      onClick: handleCancel,
+    });
+  }
 
-      {/* Delete */}
-      <button
-        className="contract-delete-btn"
-        onClick={() => onDelete(contract._id)}
-      >
-        <FaTrash />
-      </button>
-    </div>
-  );
+  // Delete action
+  actions.push({
+    label: "Delete",
+    icon: FaTrash,
+    onClick: () => onDelete?.(contract._id),
+  });
+
+  return <ActionsDropdown actions={actions} />;
 }

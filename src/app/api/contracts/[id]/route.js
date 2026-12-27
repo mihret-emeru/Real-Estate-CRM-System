@@ -58,6 +58,8 @@ export async function PUT(request, { params }) {
   try {
     await connectDB();
 
+    const session = await getServerSession(authOptions);
+
     const { id } = await params;
 
     const body = await request.json();

@@ -3,9 +3,25 @@ import Contract from "@/models/Contract";
 export default async function generateContractNumber() {
   const year = new Date().getFullYear();
 
-  const count = await Contract.countDocuments();
+  // Find the latest contract number for the current year.
+  const latestContract = await Contract.findOne({
+    contractNumber: {
+      $regex: `^CTR-${year}-\\d+$`,
+    },
+  })
+    .sort({ contractNumber: -1 })
+    .select("contractNumber")
+    .lean();
 
-  const sequence = String(count + 1).padStart(4, "0");
+  let sequence = 1;
 
-  return `CTR-${year}-${sequence}`;
+  if (latestContract?.contractNumber) {
+    const lastSequence = Number(
+      latestContract.contractNumber.split("-").at(-1),
+    );
+
+    sequence = lastSequence + 1;
+  }
+
+  return `CTR-${year}-${String(sequence).padStart(4, "0")}`;
 }

@@ -88,8 +88,10 @@ export default function PublicPropertyPage() {
     <div className="public-property-page">
       <div className="property-details-header">
         <div>
-          <span className={`property-status ${property.status}`}>
-            {property.status}
+          <span
+            className={`property-status property-status-${property.status?.toLowerCase()}`}
+          >
+            {property.status?.replace(/_/g, " ")}
           </span>
 
           <h1>{property.title}</h1>
@@ -227,16 +229,18 @@ export default function PublicPropertyPage() {
           property purchasing process.
         </p>
 
-        <Link href={registerUrl} className="tour-btn">
-          Register to Express Interest
-        </Link>
-
-        <p className="public-property-login">
-          Already have an account?{" "}
-          <Link href={`/login?propertyId=${property._id}&conversion=qr_code`}>
-            Login
+        <div className="public-property-actions">
+          <Link href={registerUrl} className="public-property-btn primary">
+            Register to Express Interest
           </Link>
-        </p>
+
+          <Link
+            href={`/login?propertyId=${property._id}&conversion=qr_code`}
+            className="public-property-btn secondary"
+          >
+            Already have an account? Login
+          </Link>
+        </div>
       </div>
     </div>
   );

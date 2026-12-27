@@ -3,6 +3,9 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ActionsDropdown from "@/components/common/ActionsDropdown";
+import "@/styles/actions-dropdown.css";
+import ConfirmToast from "@/components/common/ConfirmToast";
 
 import {
   FaPlus,
@@ -24,6 +27,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
 
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -132,14 +136,24 @@ export default function AdminUsersPage() {
 
   const endItem = Math.min(page * limit, filteredUsers.length);
 
-  async function handleToggleStatus(user) {
+  function handleToggleStatus(user) {
     const action = user.isActive ? "deactivate" : "activate";
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} ${user.name}?`,
-    );
+    setConfirmation({
+      title: `Confirm ${action}`,
+      message: `Are you sure you want to ${action} ${user.name}? ${
+        user.isActive
+          ? "This user will lose access to their account until it is reactivated."
+          : "This user will regain access to their account."
+      }`,
+      confirmText: user.isActive ? "Yes, deactivate" : "Yes, activate",
+      variant: user.isActive ? "warning" : "success",
+      onConfirm: () => performToggleStatus(user),
+    });
+  }
 
-    if (!confirmed) return;
+  async function performToggleStatus(user) {
+    const action = user.isActive ? "deactivate" : "activate";
 
     try {
       const response = await fetch(`/api/users/${user._id}`, {
@@ -163,22 +177,30 @@ export default function AdminUsersPage() {
           currentUser._id === user._id ? data.data : currentUser,
         ),
       );
+
+      return true;
     } catch (error) {
       console.error("Toggle user status error:", error);
 
       alert(
         error instanceof Error ? error.message : `Failed to ${action} user.`,
       );
+
+      return false;
     }
   }
 
-  async function handleDelete(user) {
-    const confirmed = window.confirm(
-      `Are you sure you want to permanently delete ${user.name}?`,
-    );
+  function handleDelete(user) {
+    setConfirmation({
+      title: "Delete user account?",
+      message: `Are you sure you want to permanently delete ${user.name}? This action cannot be undone.`,
+      confirmText: "Yes, delete user",
+      variant: "warning",
+      onConfirm: () => performDelete(user),
+    });
+  }
 
-    if (!confirmed) return;
-
+  async function performDelete(user) {
     try {
       const response = await fetch(`/api/users/${user._id}`, {
         method: "DELETE",
@@ -193,10 +215,14 @@ export default function AdminUsersPage() {
       setUsers((currentUsers) =>
         currentUsers.filter((currentUser) => currentUser._id !== user._id),
       );
+
+      return true;
     } catch (error) {
       console.error("Delete user error:", error);
 
       alert(error instanceof Error ? error.message : "Failed to delete user.");
+
+      return false;
     }
   }
 
@@ -224,6 +250,9 @@ export default function AdminUsersPage() {
 
   return (
     <div className="admin-users-page">
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
       <div className="admin-users-header">
         <div>
           <span className="admin-users-eyebrow">Administration</span>
@@ -417,49 +446,36 @@ export default function AdminUsersPage() {
                   </td>
 
                   <td>
-                    <div className="admin-users-actions">
-                      <Link
-                        href={`/admin/users/${user._id}`}
-                        className="admin-users-view-btn"
-                        title="View"
-                      >
-                        <FaEye />
-                      </Link>
-
-                      <Link
-                        href={`/admin/users/${user._id}/edit`}
-                        className="admin-users-edit-btn"
-                        title="Edit"
-                      >
-                        <FaEdit />
-                      </Link>
-
-                      {user.role !== "admin" && (
-                        <button
-                          type="button"
-                          className={
-                            user.isActive
-                              ? "admin-users-deactivate-btn"
-                              : "admin-users-activate-btn"
-                          }
-                          title={user.isActive ? "Deactivate" : "Activate"}
-                          onClick={() => handleToggleStatus(user)}
-                        >
-                          {user.isActive ? <FaUserTimes /> : <FaUserCheck />}
-                        </button>
-                      )}
-
-                      {user.role !== "admin" && (
-                        <button
-                          type="button"
-                          className="admin-users-delete-btn"
-                          title="Delete"
-                          onClick={() => handleDelete(user)}
-                        >
-                          <FaTrash />
-                        </button>
-                      )}
-                    </div>
+                    <ActionsDropdown
+                      actions={[
+                        {
+                          label: "View",
+                          icon: FaEye,
+                          href: `/admin/users/${user._id}`,
+                        },
+                        {
+                          label: "Edit",
+                          icon: FaEdit,
+                          href: `/admin/users/${user._id}/edit`,
+                        },
+                        ...(user.role !== "admin"
+                          ? [
+                              {
+                                label: user.isActive
+                                  ? "Deactivate"
+                                  : "Activate",
+                                icon: user.isActive ? FaUserTimes : FaUserCheck,
+                                onClick: () => handleToggleStatus(user),
+                              },
+                              {
+                                label: "Delete",
+                                icon: FaTrash,
+                                onClick: () => handleDelete(user),
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}
