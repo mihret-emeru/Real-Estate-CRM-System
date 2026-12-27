@@ -345,12 +345,23 @@
   min-width: 0;
 }
 
-.client-properties-grid .client-property-card .property-save-btn:hover {
-  transform: scale(1.05);
-  color: #a65d58;
+/* Not saved — light gray */
+.client-properties-grid .client-property-card .property-save-btn {
+  color: #9ca3af;
 }
 
+/* Saved — darker red */
 .client-properties-grid .client-property-card .property-save-btn.saved {
+  color: #990100;
+}
+
+/* Hover effect */
+.client-properties-grid .client-property-card .property-save-btn:hover {
+  transform: scale(1.05);
+}
+
+/* Keep saved heart red when hovering */
+.client-properties-grid .client-property-card .property-save-btn.saved:hover {
   color: #a65d58;
 }
 

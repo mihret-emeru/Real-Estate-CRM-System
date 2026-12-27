@@ -184,15 +184,11 @@ export async function GET() {
         property.currency || "ETB",
       ).toUpperCase();
 
-      const propertyType = normalize(property.propertyType);
+      const propertyCity = normalize(property.location?.city);
 
-      const propertyLocations = [
-        property.location?.city,
-        property.location?.subCity,
-        property.location?.address,
-      ].map(normalize);
+      // 1. Price must be valid and within budget.
+      if (!Number.isFinite(price)) return false;
 
-      // 1. Budget constraint
       if (minBudget !== null && price < minBudget) {
         return false;
       }
@@ -201,30 +197,18 @@ export async function GET() {
         return false;
       }
 
-      // 2. Currency constraint
+      // 2. Currency must match.
       if (preferredCurrency && propertyCurrency !== preferredCurrency) {
         return false;
       }
 
-      // 3. Location constraint
-      if (preferredLocation) {
-        const locationMatches = propertyLocations.some((location) =>
-          location.includes(normalize(preferredLocation)),
-        );
-
-        if (!locationMatches) {
-          return false;
-        }
-      }
-
-      // 4. Property type constraint
-      if (
-        preferredPropertyType &&
-        preferredPropertyType !== "other" &&
-        propertyType !== normalize(preferredPropertyType)
-      ) {
+      // 3. Match the preferred location using CITY ONLY.
+      if (preferredLocation && propertyCity !== normalize(preferredLocation)) {
         return false;
       }
+
+      // Property type is deliberately NOT a hard filter.
+      // Collaborative filtering can help rank other property types.
 
       return true;
     });
@@ -342,30 +326,17 @@ export async function GET() {
       let contentScore = 0;
 
       const reasons = [];
-
       /*
        * LOCATION MATCH
+       * City only.
        */
 
-      const propertyCity = property.location?.city?.trim().toLowerCase() || "";
+      const propertyCity = normalize(property.location?.city);
 
-      const propertySubCity =
-        property.location?.subCity?.trim().toLowerCase() || "";
+      if (preferredLocation && propertyCity === normalize(preferredLocation)) {
+        contentScore += 30;
 
-      const propertyAddress =
-        property.location?.address?.trim().toLowerCase() || "";
-
-      if (preferredLocation) {
-        const locationMatch =
-          propertySubCity.includes(preferredLocation) ||
-          propertyCity.includes(preferredLocation) ||
-          propertyAddress.includes(preferredLocation);
-
-        if (locationMatch) {
-          contentScore += 30;
-
-          reasons.push("Matches your preferred location");
-        }
+        reasons.push("Matches your preferred city");
       }
 
       /*
