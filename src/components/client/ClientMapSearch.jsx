@@ -97,13 +97,11 @@ export default function ClientMapSearch() {
       return true;
     }
 
-    const city = String(property.location?.city || "").toLowerCase();
-    const subCity = String(property.location?.subCity || "").toLowerCase();
-    const address = String(property.location?.address || "").toLowerCase();
+    const address = String(property.location?.address || "")
+      .trim()
+      .toLowerCase();
 
-    return (
-      city.includes(query) || subCity.includes(query) || address.includes(query)
-    );
+    return address.includes(query);
   });
 
   return (

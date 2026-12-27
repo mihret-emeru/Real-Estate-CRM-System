@@ -135,7 +135,14 @@ export default function ClientPropertySection() {
       <section className="client-properties-section">
         <h2>Recommended Properties</h2>
 
-        <p>No available properties are currently listed.</p>
+        <div className="recommendations-empty-state">
+          <h3>Your next home might be one search away!</h3>
+
+          <p>
+            We haven't found properties matching your preferences right now.
+            Explore other options to find your perfect match.
+          </p>
+        </div>
       </section>
     );
   }

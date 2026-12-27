@@ -638,6 +638,26 @@
   color: #817d75;
 }
 
+.recommendations-empty-state {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.recommendations-empty-state h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #f8ca00;
+}
+
+.recommendations-empty-state p {
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 550px;
+  margin: 0 auto;
+  color: #777;
+}
+
 /* ============================================================
    TABLET
    ============================================================ */

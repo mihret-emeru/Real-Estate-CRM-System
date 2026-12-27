@@ -158,27 +158,106 @@ export async function GET() {
      * can never become a recommendation.
      */
 
-    const budgetEligibleProperties = properties.filter((property) => {
-      const price = Number(property.price) || 0;
+    /*
+     * ==========================================
+     * STEP 1
+     * STRICT PREFERENCE ELIGIBILITY
+     * ==========================================
+     *
+     * Budget, location, property type and currency
+     * are hard constraints.
+     *
+     * Only properties satisfying ALL specified
+     * preferences can enter the recommendation pool.
+     */
 
-      if (minBudget !== null && maxBudget !== null) {
-        return price >= minBudget && price <= maxBudget;
+    const normalize = (value) =>
+      String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+
+    const eligibleProperties = properties.filter((property) => {
+      const price = Number(property.price);
+
+      const propertyCurrency = normalize(
+        property.currency || "ETB",
+      ).toUpperCase();
+
+      const propertyType = normalize(property.propertyType);
+
+      const propertyLocations = [
+        property.location?.city,
+        property.location?.subCity,
+        property.location?.address,
+      ].map(normalize);
+
+      // 1. Budget constraint
+      if (minBudget !== null && price < minBudget) {
+        return false;
       }
 
-      if (maxBudget !== null) {
-        return price <= maxBudget;
+      if (maxBudget !== null && price > maxBudget) {
+        return false;
       }
 
-      if (minBudget !== null) {
-        return price >= minBudget;
+      // 2. Currency constraint
+      if (preferredCurrency && propertyCurrency !== preferredCurrency) {
+        return false;
+      }
+
+      // 3. Location constraint
+      if (preferredLocation) {
+        const locationMatches = propertyLocations.some((location) =>
+          location.includes(normalize(preferredLocation)),
+        );
+
+        if (!locationMatches) {
+          return false;
+        }
+      }
+
+      // 4. Property type constraint
+      if (
+        preferredPropertyType &&
+        preferredPropertyType !== "other" &&
+        propertyType !== normalize(preferredPropertyType)
+      ) {
+        return false;
       }
 
       return true;
     });
 
-    console.log("🔥 BUDGET ELIGIBLE:", budgetEligibleProperties.length);
+    console.log(
+      "ELIGIBLE PROPERTIES AFTER ALL PREFERENCE FILTERS:",
+      eligibleProperties.map((property) => ({
+        title: property.title,
+        price: property.price,
+        type: property.propertyType,
+        location: property.location,
+      })),
+    );
 
-    if (budgetEligibleProperties.length === 0) {
+    if (eligibleProperties.length === 0) {
+      return NextResponse.json({
+        success: true,
+        data: [],
+        recommendationType: "hybrid",
+        message: "No available properties match all your selected preferences.",
+        preferences: {
+          location: user.city || null,
+          propertyType: user.preferredPropertyType || null,
+          minBudget: user.minBudget ?? null,
+          maxBudget: user.maxBudget ?? null,
+          currency: user.currency || null,
+        },
+      });
+    }
+
+    console.log("🔥 BUDGET ELIGIBLE:", eligibleProperties.length);
+
+    if (eligibleProperties.length === 0) {
       return NextResponse.json({
         success: true,
         data: [],
@@ -259,7 +338,7 @@ export async function GET() {
      * Maximum = 100
      */
 
-    const contentScoredProperties = budgetEligibleProperties.map((property) => {
+    const contentScoredProperties = eligibleProperties.map((property) => {
       let contentScore = 0;
 
       const reasons = [];
@@ -491,7 +570,7 @@ export async function GET() {
          * Budget remains a hard constraint.
          */
 
-        const property = budgetEligibleProperties.find(
+        const property = eligibleProperties.find(
           (item) => String(item._id) === propertyId,
         );
 
@@ -650,7 +729,7 @@ export async function GET() {
      * the client's previously interacted properties.
      */
 
-    for (const candidate of budgetEligibleProperties) {
+    for (const candidate of eligibleProperties) {
       const candidateId = String(candidate._id);
 
       /*
