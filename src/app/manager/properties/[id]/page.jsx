@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import BackLink from "@/components/common/BackLink";
+import ConfirmToast from "@/components/common/ConfirmToast";
 import "@/styles/property-details.css";
 import dynamic from "next/dynamic";
 import {
@@ -41,6 +42,7 @@ export default function PropertyDetailsPage() {
   const [agents, setAgents] = useState([]);
   const [selectedAgent, setSelectedAgent] = useState("");
   const [assigningAgent, setAssigningAgent] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
     async function fetchProperty() {
@@ -107,13 +109,17 @@ export default function PropertyDetailsPage() {
     }
   }
 
-  async function handleDelete() {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this property?",
-    );
+  function handleDelete() {
+    setConfirmation({
+      title: "Delete property?",
+      message: `Are you sure you want to permanently delete "${property.title}"? This action cannot be undone.`,
+      confirmText: "Yes, delete property",
+      variant: "warning",
+      onConfirm: performDelete,
+    });
+  }
 
-    if (!confirmDelete) return;
-
+  async function performDelete() {
     try {
       const response = await fetch(`/api/properties/${id}`, {
         method: "DELETE",
@@ -121,13 +127,16 @@ export default function PropertyDetailsPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        router.push("/manager/properties");
-      } else {
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete property.");
       }
+
+      router.push("/manager/properties");
+      return true;
     } catch (error) {
-      console.error(error);
+      console.error("Delete property error:", error);
+      alert(error.message || "Failed to delete property.");
+      return false;
     }
   }
 
@@ -141,6 +150,9 @@ export default function PropertyDetailsPage() {
 
   return (
     <div className="property-details-page">
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
       <BackLink href="/manager/properties" label="Back to Properties" />
       <div className="property-details-header">
         <div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import "@/styles/property.css";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ConfirmToast from "@/components/common/ConfirmToast";
 import {
   FaPlus,
   FaBed,
@@ -17,6 +18,7 @@ export default function PropertiesPage() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [confirmation, setConfirmation] = useState(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const propertiesPerPage = 10;
@@ -62,13 +64,17 @@ export default function PropertiesPage() {
     return <LoadingSpinner message="Loading properties..." />;
   }
 
-  async function handleDelete(id) {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this property?",
-    );
+  function handleDelete(property) {
+    setConfirmation({
+      title: "Delete property?",
+      message: `Are you sure you want to permanently delete "${property.title}"? This action cannot be undone.`,
+      confirmText: "Yes, delete property",
+      variant: "warning",
+      onConfirm: () => performDelete(property._id),
+    });
+  }
 
-    if (!confirmDelete) return;
-
+  async function performDelete(id) {
     try {
       const response = await fetch(`/api/properties/${id}`, {
         method: "DELETE",
@@ -76,13 +82,19 @@ export default function PropertiesPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        setProperties((prev) => prev.filter((property) => property._id !== id));
-      } else {
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete property.");
       }
+
+      setProperties((previous) =>
+        previous.filter((property) => property._id !== id),
+      );
+
+      return true;
     } catch (error) {
-      console.error(error);
+      console.error("Delete property error:", error);
+      alert(error.message || "Failed to delete property.");
+      return false;
     }
   }
 
@@ -93,6 +105,9 @@ export default function PropertiesPage() {
 
   return (
     <div>
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
       <div className="property-header">
         <h1>Property Management</h1>
 
@@ -193,7 +208,7 @@ export default function PropertiesPage() {
 
                 <button
                   className="delete-btn"
-                  onClick={() => handleDelete(property._id)}
+                  onClick={() => handleDelete(property)}
                 >
                   Delete
                 </button>

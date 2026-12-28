@@ -1,18 +1,28 @@
 "use client";
 
+import { useState } from "react";
 import { FaEye, FaEdit, FaTrash, FaDownload, FaBan } from "react-icons/fa";
+import ConfirmToast from "@/components/common/ConfirmToast";
 
 import ActionsDropdown from "@/components/common/ActionsDropdown";
 import "@/styles/actions-dropdown.css";
 
 export default function ContractActions({ contract, onDelete }) {
-  async function handleCancel() {
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this contract?",
-    );
+  const [confirmation, setConfirmation] = useState(null);
 
-    if (!confirmed) return;
+  function handleCancel() {
+    setConfirmation({
+      title: "Cancel contract?",
+      message: `Are you sure you want to cancel contract ${
+        contract.contractNumber || ""
+      }? This action will mark the contract as cancelled.`,
+      confirmText: "Yes, cancel contract",
+      variant: "warning",
+      onConfirm: performCancel,
+    });
+  }
 
+  async function performCancel() {
     try {
       const response = await fetch(`/api/contracts/${contract._id}`, {
         method: "PUT",
@@ -26,15 +36,16 @@ export default function ContractActions({ contract, onDelete }) {
 
       const data = await response.json();
 
-      if (!data.success) {
-        alert(data.message);
-        return;
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to cancel contract.");
       }
 
       window.location.reload();
+      return true;
     } catch (error) {
-      console.error(error);
-      alert("Failed to cancel contract.");
+      console.error("Cancel contract error:", error);
+      alert(error.message || "Failed to cancel contract.");
+      return false;
     }
   }
 
@@ -80,5 +91,13 @@ export default function ContractActions({ contract, onDelete }) {
     onClick: () => onDelete?.(contract._id),
   });
 
-  return <ActionsDropdown actions={actions} />;
+  return (
+    <>
+      <ActionsDropdown actions={actions} />
+
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
+    </>
+  );
 }

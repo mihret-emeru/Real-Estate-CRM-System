@@ -5,6 +5,7 @@ import Link from "next/link";
 import LeadTable from "@/components/leads/LeadTable";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ConfirmToast from "@/components/common/ConfirmToast";
 import {
   FaPlus,
   FaUsers,
@@ -22,6 +23,7 @@ export default function LeadsPage() {
 
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [confirmation, setConfirmation] = useState(null);
 
   async function fetchLeads() {
     try {
@@ -43,11 +45,20 @@ export default function LeadsPage() {
     fetchLeads();
   }, []);
 
-  async function handleDelete(id) {
-    const confirmDelete = confirm("Are you sure you want to delete this lead?");
+  function handleDelete(id) {
+    const lead = leads.find((item) => item._id === id);
+    const leadName = lead?.fullName || "this lead";
 
-    if (!confirmDelete) return;
+    setConfirmation({
+      title: "Delete lead?",
+      message: `Are you sure you want to permanently delete "${leadName}"? This action cannot be undone.`,
+      confirmText: "Yes, delete lead",
+      variant: "warning",
+      onConfirm: () => performDelete(id),
+    });
+  }
 
+  async function performDelete(id) {
     try {
       const response = await fetch(`/api/leads/${id}`, {
         method: "DELETE",
@@ -55,11 +66,16 @@ export default function LeadsPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        fetchLeads();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete lead.");
       }
+
+      await fetchLeads();
+      return true;
     } catch (error) {
-      console.error(error);
+      console.error("Delete lead error:", error);
+      alert(error.message || "Failed to delete lead.");
+      return false;
     }
   }
 
@@ -89,6 +105,9 @@ export default function LeadsPage() {
 
   return (
     <div className="leads-page">
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
       <div className="page-title">
         <div>
           <h1>Lead Management</h1>

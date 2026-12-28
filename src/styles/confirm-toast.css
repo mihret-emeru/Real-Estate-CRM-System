@@ -62,6 +62,10 @@
   color: #70776f;
   font-size: 13px;
   line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  max-width: 100%;
 }
 
 .confirm-toast-actions {

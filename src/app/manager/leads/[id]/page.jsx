@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import LeadTimeline from "@/components/leads/LeadTimeline";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ConfirmToast from "@/components/common/ConfirmToast";
 import {
   FaChartLine,
   FaFire,
@@ -29,6 +30,7 @@ export default function LeadDetailsPage() {
 
   const [lead, setLead] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
     async function fetchLead() {
@@ -61,11 +63,17 @@ export default function LeadDetailsPage() {
   }
 
   const leadLevel = calculateLeadLevel(lead.leadScore);
-  async function handleDelete() {
-    const confirmed = confirm("Are you sure you want to delete this lead?");
+  function handleDelete() {
+    setConfirmation({
+      title: "Delete lead?",
+      message: `Are you sure you want to permanently delete "${lead.fullName}"? This action cannot be undone.`,
+      confirmText: "Yes, delete lead",
+      variant: "warning",
+      onConfirm: performDelete,
+    });
+  }
 
-    if (!confirmed) return;
-
+  async function performDelete() {
     try {
       const response = await fetch(`/api/leads/${id}`, {
         method: "DELETE",
@@ -73,13 +81,16 @@ export default function LeadDetailsPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        router.push("/manager/leads");
-      } else {
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete lead.");
       }
+
+      router.push("/manager/leads");
+      return true;
     } catch (error) {
-      console.error(error);
+      console.error("Delete lead error:", error);
+      alert(error.message || "Failed to delete lead.");
+      return false;
     }
   }
 
@@ -112,6 +123,9 @@ export default function LeadDetailsPage() {
 
   return (
     <div className="lead-details-page">
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
       <div className="lead-details-header">
         <div>
           <Link href="/manager/leads" className="back-link">
