@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Toast from "@/components/common/Toast";
 import {
   FaEye,
   FaCheck,
@@ -36,6 +37,7 @@ export default function AgentAppointmentsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [viewMode, setViewMode] = useState("list");
+  const [toast, setToast] = useState(null);
 
   const [calendarDate, setCalendarDate] = useState(new Date());
 
@@ -78,12 +80,18 @@ export default function AgentAppointmentsPage() {
       try {
         data = text ? JSON.parse(text) : null;
       } catch {
-        alert("The server returned an invalid response.");
+        setToast({
+          type: "error",
+          message: "The server returned an invalid response.",
+        });
         return false;
       }
 
       if (!response.ok || !data?.success) {
-        alert(data?.message || "Failed to update appointment.");
+        setToast({
+          type: "error",
+          message: data?.message || "Failed to update appointment.",
+        });
         return false;
       }
 
@@ -100,7 +108,12 @@ export default function AgentAppointmentsPage() {
       return true;
     } catch (error) {
       console.error("Failed to update appointment:", error);
-      alert(error.message || "Failed to update appointment.");
+
+      setToast({
+        type: "error",
+        message: error.message || "Failed to update appointment.",
+      });
+
       return false;
     }
   }
@@ -115,7 +128,10 @@ export default function AgentAppointmentsPage() {
     });
 
     if (success) {
-      alert("Appointment accepted.");
+      setToast({
+        type: "success",
+        message: "Appointment accepted successfully.",
+      });
     }
   }
 
@@ -131,7 +147,10 @@ export default function AgentAppointmentsPage() {
     });
 
     if (success) {
-      alert("Appointment declined.");
+      setToast({
+        type: "success",
+        message: "Appointment declined.",
+      });
     }
   }
 
@@ -153,7 +172,11 @@ export default function AgentAppointmentsPage() {
     if (!selectedRequest || isRescheduling) return;
 
     if (!scheduledDate || !scheduledTime) {
-      alert("Please select a date and time.");
+      setToast({
+        type: "error",
+        message: "Please select a date and time.",
+      });
+      return;
       return;
     }
 
@@ -170,7 +193,10 @@ export default function AgentAppointmentsPage() {
       if (success) {
         setShowRescheduleModal(false);
         setSelectedRequest(null);
-        alert("Appointment rescheduled.");
+        setToast({
+          type: "success",
+          message: "Appointment rescheduled successfully.",
+        });
       }
     } finally {
       setIsRescheduling(false);
@@ -323,6 +349,13 @@ export default function AgentAppointmentsPage() {
 
   return (
     <div className="agent-appointments-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <div className="agent-appointments-header">
         <div>
           <span className="agent-appointments-eyebrow">

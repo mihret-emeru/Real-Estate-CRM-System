@@ -6,6 +6,7 @@ import Link from "next/link";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import BackLink from "@/components/common/BackLink";
+import Toast from "@/components/common/Toast";
 import dynamic from "next/dynamic";
 import "@/styles/add-property.css";
 
@@ -53,6 +54,7 @@ export default function EditPropertyPage() {
   const [selectedImages, setSelectedImages] = useState([]);
   const [imagePreview, setImagePreview] = useState([]);
   const [agents, setAgents] = useState([]);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     async function fetchProperty() {
@@ -208,7 +210,12 @@ export default function EditPropertyPage() {
       router.push(`/manager/properties/${id}`);
     } catch (error) {
       console.error("Update property error:", error);
-      alert(error.message || "Something went wrong while updating property.");
+
+      setToast({
+        type: "error",
+        message:
+          error.message || "Something went wrong while updating property.",
+      });
     } finally {
       setUpdating(false);
     }
@@ -216,6 +223,13 @@ export default function EditPropertyPage() {
 
   return (
     <div className="add-property-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <BackLink href={`/manager/properties/${id}`} label="Back to Property" />
       <div className="page-title">
         <h1>Edit Property</h1>

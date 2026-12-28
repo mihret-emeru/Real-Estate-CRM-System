@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import Toast from "@/components/common/Toast";
 import QRCode from "qrcode";
 
 import {
@@ -28,6 +29,7 @@ export default function AgentAssignedPropertiesPage() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
   const [selectedInterestProperty, setSelectedInterestProperty] =
     useState(null);
   const [selectedQrProperty, setSelectedQrProperty] = useState(null);
@@ -90,11 +92,40 @@ export default function AgentAssignedPropertiesPage() {
     const propertyUrl = `${window.location.origin}/properties/${selectedQrProperty._id}`;
 
     try {
-      await navigator.clipboard.writeText(propertyUrl);
-      alert("Property link copied successfully!");
+      // Primary clipboard method
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(propertyUrl);
+      } else {
+        // Fallback for browsers that block the Clipboard API
+        const textArea = document.createElement("textarea");
+
+        textArea.value = propertyUrl;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        const copied = document.execCommand("copy");
+        document.body.removeChild(textArea);
+
+        if (!copied) {
+          throw new Error("Browser could not copy the property link.");
+        }
+      }
+
+      setToast({
+        type: "success",
+        message: "Property link copied successfully!",
+      });
     } catch (error) {
-      console.error("Copy link failed:", error);
-      alert("Unable to copy the property link.");
+      console.error("Copy property link error:", error);
+
+      setToast({
+        type: "error",
+        message: "Unable to copy the property link. Please copy it manually.",
+      });
     }
   };
 
@@ -104,7 +135,10 @@ export default function AgentAssignedPropertiesPage() {
     const printWindow = window.open("", "_blank", "width=600,height=700");
 
     if (!printWindow) {
-      alert("Please allow pop-ups to print the QR Code.");
+      setToast({
+        type: "error",
+        message: "Please allow pop-ups to print the QR Code.",
+      });
       return;
     }
 
@@ -201,6 +235,13 @@ export default function AgentAssignedPropertiesPage() {
   if (error) {
     return (
       <div className="agent-assigned-properties-page">
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+          />
+        )}
         <div className="agent-assigned-properties-header">
           <span>PROPERTY MANAGEMENT</span>
           <h1>Assigned Properties</h1>
@@ -216,6 +257,13 @@ export default function AgentAssignedPropertiesPage() {
 
   return (
     <div className="agent-assigned-properties-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <div className="agent-assigned-properties-header">
         <div>
           <span>PROPERTY MANAGEMENT</span>

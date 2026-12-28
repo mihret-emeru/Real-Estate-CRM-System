@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ClientPropertyCard from "./ClientPropertyCard";
+import Toast from "@/components/common/Toast";
 
 export default function ClientPropertySection() {
   const [properties, setProperties] = useState([]);
@@ -9,6 +10,7 @@ export default function ClientPropertySection() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     async function loadData() {
@@ -87,7 +89,10 @@ export default function ClientPropertySection() {
       if (!response.ok || !result.success) {
         console.error("Favorite error:", result);
 
-        alert(result.message || "Failed to update favorite.");
+        setToast({
+          type: "error",
+          message: result.message || "Failed to update favorite.",
+        });
 
         return;
       }
@@ -106,7 +111,10 @@ export default function ClientPropertySection() {
     } catch (error) {
       console.error("Failed to update favorite:", error);
 
-      alert("Failed to update favorite.");
+      setToast({
+        type: "error",
+        message: "Failed to update favorite. Please try again.",
+      });
     }
   }
 
@@ -133,6 +141,13 @@ export default function ClientPropertySection() {
   if (properties.length === 0) {
     return (
       <section className="client-properties-section">
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+          />
+        )}
         <h2>Recommended Properties</h2>
 
         <div className="recommendations-empty-state">

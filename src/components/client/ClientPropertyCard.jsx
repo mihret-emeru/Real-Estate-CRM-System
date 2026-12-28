@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import Toast from "@/components/common/Toast";
 
 import Link from "next/link";
 
@@ -18,7 +20,7 @@ export default function ClientPropertyCard({
   if (!property || !property._id) {
     return null;
   }
-
+  const [toast, setToast] = useState(null);
   const image = property.images?.[0] || "/images/property-placeholder.jpg";
 
   const city = property.location?.city || "Addis Ababa";
@@ -48,14 +50,20 @@ export default function ClientPropertyCard({
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        alert(data.message || "Unable to open conversation.");
+        setToast({
+          type: "error",
+          message: data.message || "Unable to open conversation.",
+        });
         return;
       }
 
       const conversationId = data.data?._id;
 
       if (!conversationId) {
-        alert("Conversation could not be opened.");
+        setToast({
+          type: "error",
+          message: "Conversation could not be opened.",
+        });
         return;
       }
 
@@ -63,12 +71,22 @@ export default function ClientPropertyCard({
     } catch (error) {
       console.error("Failed to open conversation:", error);
 
-      alert("Unable to connect with the agent. Please try again.");
+      setToast({
+        type: "error",
+        message: "Unable to connect with the agent. Please try again.",
+      });
     }
   }
 
   return (
     <div className="property-card client-property-card">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {/* ======================================================
           PROPERTY IMAGE
           ====================================================== */}

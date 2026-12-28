@@ -6,6 +6,7 @@ import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ActionsDropdown from "@/components/common/ActionsDropdown";
 import "@/styles/actions-dropdown.css";
 import ConfirmToast from "@/components/common/ConfirmToast";
+import Toast from "@/components/common/Toast";
 
 import {
   FaPlus,
@@ -28,6 +29,7 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState(null);
+  const [toast, setToast] = useState(null);
 
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -177,14 +179,20 @@ export default function AdminUsersPage() {
           currentUser._id === user._id ? data.data : currentUser,
         ),
       );
+      setToast({
+        type: "success",
+        message: `User ${action}d successfully.`,
+      });
 
       return true;
     } catch (error) {
       console.error("Toggle user status error:", error);
 
-      alert(
-        error instanceof Error ? error.message : `Failed to ${action} user.`,
-      );
+      setToast({
+        type: "error",
+        message:
+          error instanceof Error ? error.message : `Failed to ${action} user.`,
+      });
 
       return false;
     }
@@ -216,11 +224,19 @@ export default function AdminUsersPage() {
         currentUsers.filter((currentUser) => currentUser._id !== user._id),
       );
 
+      setToast({
+        type: "success",
+        message: `User ${action}d successfully.`,
+      });
       return true;
     } catch (error) {
       console.error("Delete user error:", error);
 
-      alert(error instanceof Error ? error.message : "Failed to delete user.");
+      setToast({
+        type: "error",
+        message:
+          error instanceof Error ? error.message : "Failed to delete user.",
+      });
 
       return false;
     }
@@ -250,6 +266,13 @@ export default function AdminUsersPage() {
 
   return (
     <div className="admin-users-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {confirmation && (
         <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
       )}

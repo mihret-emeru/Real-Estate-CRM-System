@@ -8,6 +8,7 @@ import "@/styles/property.css";
 import "@/styles/client/properties.css";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import Toast from "@/components/common/Toast";
 
 import {
   FaBed,
@@ -30,6 +31,7 @@ export default function ClientPropertiesPage() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [toast, setToast] = useState(null);
 
   const [statusFilter, setStatusFilter] = useState("all");
   const [pagination, setPagination] = useState({
@@ -168,8 +170,11 @@ export default function ClientPropertiesPage() {
 
       const data = await response.json();
 
-      if (!data.success) {
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        setToast({
+          type: "error",
+          message: data.message || "Failed to update favorite.",
+        });
         return;
       }
 
@@ -188,6 +193,11 @@ export default function ClientPropertiesPage() {
       }
     } catch (error) {
       console.error("Failed to update favorite:", error);
+
+      setToast({
+        type: "error",
+        message: "Failed to update favorite. Please try again.",
+      });
     }
   }
 
@@ -206,14 +216,21 @@ export default function ClientPropertiesPage() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        alert(data.message || "Unable to open conversation.");
+        setToast({
+          type: "error",
+          message: data.message || "Unable to open conversation.",
+        });
+        return;
         return;
       }
 
       const conversationId = data.data?._id;
 
       if (!conversationId) {
-        alert("Conversation could not be opened.");
+        setToast({
+          type: "error",
+          message: "Conversation could not be opened.",
+        });
         return;
       }
 
@@ -221,7 +238,10 @@ export default function ClientPropertiesPage() {
     } catch (error) {
       console.error("Failed to open conversation:", error);
 
-      alert("Unable to connect with the agent. Please try again.");
+      setToast({
+        type: "error",
+        message: "Unable to connect with the agent. Please try again.",
+      });
     }
   }
 
@@ -236,6 +256,13 @@ export default function ClientPropertiesPage() {
 
   return (
     <div className="property-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {/* ==========================================
           PAGE HEADER
           ========================================== */}

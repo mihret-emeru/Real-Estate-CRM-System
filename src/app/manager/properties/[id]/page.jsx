@@ -7,6 +7,7 @@ import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import BackLink from "@/components/common/BackLink";
 import ConfirmToast from "@/components/common/ConfirmToast";
+import Toast from "@/components/common/Toast";
 import "@/styles/property-details.css";
 import dynamic from "next/dynamic";
 import {
@@ -43,6 +44,7 @@ export default function PropertyDetailsPage() {
   const [selectedAgent, setSelectedAgent] = useState("");
   const [assigningAgent, setAssigningAgent] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     async function fetchProperty() {
@@ -90,20 +92,29 @@ export default function PropertyDetailsPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        setProperty(data.data);
-
-        alert(
-          selectedAgent
-            ? "Agent assigned successfully."
-            : "Agent unassigned successfully.",
-        );
-      } else {
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        setToast({
+          type: "error",
+          message: data.message || "Failed to assign agent.",
+        });
+        return;
       }
+
+      setProperty(data.data);
+
+      setToast({
+        type: "success",
+        message: selectedAgent
+          ? "Agent assigned successfully."
+          : "Agent unassigned successfully.",
+      });
     } catch (error) {
       console.error(error);
-      alert("Failed to assign agent.");
+
+      setToast({
+        type: "error",
+        message: "Failed to assign agent. Please try again.",
+      });
     } finally {
       setAssigningAgent(false);
     }
@@ -135,7 +146,12 @@ export default function PropertyDetailsPage() {
       return true;
     } catch (error) {
       console.error("Delete property error:", error);
-      alert(error.message || "Failed to delete property.");
+
+      setToast({
+        type: "error",
+        message: error.message || "Failed to delete property.",
+      });
+
       return false;
     }
   }
@@ -150,6 +166,13 @@ export default function PropertyDetailsPage() {
 
   return (
     <div className="property-details-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {confirmation && (
         <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
       )}

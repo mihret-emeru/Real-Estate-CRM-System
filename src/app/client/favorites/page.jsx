@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import ClientPropertyCard from "@/components/client/ClientPropertyCard";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import Toast from "@/components/common/Toast";
 import "@/styles/client/favorites.css";
 
 export default function ClientFavoritesPage() {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
 
   async function loadFavorites() {
     try {
@@ -54,7 +56,10 @@ export default function ClientFavoritesPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        alert(result.message || "Failed to update favorite.");
+        setToast({
+          type: "error",
+          message: result.message || "Failed to update favorite.",
+        });
         return;
       }
 
@@ -69,6 +74,11 @@ export default function ClientFavoritesPage() {
       }
     } catch (error) {
       console.error("Failed to update favorite:", error);
+
+      setToast({
+        type: "error",
+        message: "Failed to update favorite. Please try again.",
+      });
     }
   }
   if (loading) {
@@ -86,6 +96,13 @@ export default function ClientFavoritesPage() {
 
   return (
     <div className="client-favorites-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <div className="client-favorites-header">
         <div>
           <span>YOUR COLLECTION</span>

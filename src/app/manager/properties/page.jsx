@@ -6,6 +6,7 @@ import "@/styles/property.css";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ConfirmToast from "@/components/common/ConfirmToast";
+import Toast from "@/components/common/Toast";
 import {
   FaPlus,
   FaBed,
@@ -22,6 +23,7 @@ export default function PropertiesPage() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const propertiesPerPage = 10;
+  const [toast, setToast] = useState(null);
 
   const [pagination, setPagination] = useState({
     page: 1,
@@ -93,7 +95,12 @@ export default function PropertiesPage() {
       return true;
     } catch (error) {
       console.error("Delete property error:", error);
-      alert(error.message || "Failed to delete property.");
+
+      setToast({
+        type: "error",
+        message: error.message || "Failed to delete property.",
+      });
+
       return false;
     }
   }
@@ -105,6 +112,13 @@ export default function PropertiesPage() {
 
   return (
     <div>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {confirmation && (
         <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
       )}
