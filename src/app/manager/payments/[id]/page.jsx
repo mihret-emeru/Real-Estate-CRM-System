@@ -6,12 +6,13 @@ import paymentStatusLabel from "@/utils/paymentStatusLabel";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import BackLink from "@/components/common/BackLink";
 import PaymentAuthorizationPanel from "@/components/payments/PaymentAuthorizationPanel";
+import Toast from "@/components/common/Toast";
 import "@/styles/payment-details.css";
-import Link from "next/link";
 
 export default function PaymentDetailsPage({ params }) {
   const [payment, setPayment] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     async function loadPayment() {
@@ -47,11 +48,9 @@ export default function PaymentDetailsPage({ params }) {
     try {
       const response = await fetch(`/api/payments/${payment._id}`, {
         method: "PUT",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           status,
           paidAmount: payment.expectedAmount,
@@ -60,18 +59,38 @@ export default function PaymentDetailsPage({ params }) {
 
       const result = await response.json();
 
-      if (result.success) {
-        setPayment(result.data);
-
-        alert(`Payment ${status}`);
+      if (!response.ok || !result.success) {
+        setToast({
+          type: "error",
+          message: result.message || "Payment update failed.",
+        });
+        return;
       }
+
+      setPayment(result.data);
+
+      setToast({
+        type: "success",
+        message: `Payment ${status} successfully.`,
+      });
     } catch (error) {
       console.error(error);
+
+      setToast({
+        type: "error",
+        message: "Unable to update payment. Please try again.",
+      });
     }
   }
-
   return (
     <div className="payment-details-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <BackLink href="/manager/payments" label="Back to Payments" />
       <h1>Payment Details</h1>
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CustomDropdown from "@/components/common/CustomDropdown";
+import Toast from "@/components/common/Toast";
 import "@/styles/analytics-filters.css";
 
 export default function AnalyticsFilters({ onFilterChange }) {
@@ -9,6 +10,7 @@ export default function AnalyticsFilters({ onFilterChange }) {
   const [comparison, setComparison] = useState("previous");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [toast, setToast] = useState(null);
 
   function handlePeriodChange(value) {
     setPeriod(value);
@@ -40,15 +42,22 @@ export default function AnalyticsFilters({ onFilterChange }) {
     e.preventDefault();
 
     if (!startDate || !endDate) {
-      alert("Please select a start date and end date.");
+      setToast({
+        type: "error",
+        message: "Please select both a start date and an end date.",
+      });
       return;
     }
 
     if (new Date(startDate) > new Date(endDate)) {
-      alert("Start date cannot be after end date.");
+      setToast({
+        type: "error",
+        message: "Start date cannot be after end date.",
+      });
       return;
     }
 
+    // Only runs when both dates are valid.
     onFilterChange({
       period: "custom",
       comparison,
@@ -59,6 +68,13 @@ export default function AnalyticsFilters({ onFilterChange }) {
 
   return (
     <section className="analytics-filters">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <div className="analytics-filter-group">
         <label>Period</label>
 

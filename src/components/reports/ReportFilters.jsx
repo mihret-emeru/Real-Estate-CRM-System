@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CustomDropdown from "@/components/common/CustomDropdown";
+import Toast from "@/components/common/Toast";
 import "@/styles/report-filters.css";
 
 export default function ReportFilters({ onGenerate }) {
@@ -9,17 +10,24 @@ export default function ReportFilters({ onGenerate }) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [reportPeriod, setReportPeriod] = useState("daily");
+  const [toast, setToast] = useState(null);
 
   function handleSubmit(e) {
     e.preventDefault();
 
     if (reportPeriod === "custom" && (!startDate || !endDate)) {
-      alert("Please select a start date and end date.");
+      setToast({
+        type: "error",
+        message: "Please select both a start date and an end date.",
+      });
       return;
     }
 
-    if (new Date(startDate) > new Date(endDate)) {
-      alert("Start date cannot be after end date.");
+    if (reportPeriod === "custom" && new Date(startDate) > new Date(endDate)) {
+      setToast({
+        type: "error",
+        message: "Start date cannot be after end date.",
+      });
       return;
     }
 
@@ -33,6 +41,13 @@ export default function ReportFilters({ onGenerate }) {
 
   return (
     <form className="report-filters" onSubmit={handleSubmit}>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <div className="report-filter-group">
         <div className="report-filter-group">
           <label>Report Period</label>

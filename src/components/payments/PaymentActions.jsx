@@ -3,12 +3,14 @@
 import { useState } from "react";
 import PaymentApprovalModal from "./PaymentApprovalModal";
 import ConfirmationModal from "@/components/common/ConfirmationModal";
+import Toast from "@/components/common/Toast";
 import "@/styles/payment-actions.css";
 
 export default function PaymentActions({ payment, onUpdate }) {
   const [showModal, setShowModal] = useState(false);
   const [verificationNotes, setVerificationNotes] = useState("");
   const [action, setAction] = useState("");
+  const [toast, setToast] = useState(null);
 
   function openApprove() {
     setAction("approve");
@@ -19,16 +21,13 @@ export default function PaymentActions({ payment, onUpdate }) {
     setAction("reject");
     setShowModal(true);
   }
-
   async function updatePayment(status, notes) {
     try {
       const response = await fetch(`/api/payments/${payment._id}`, {
         method: "PUT",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           status,
           paidAmount: payment.expectedAmount,
@@ -38,15 +37,27 @@ export default function PaymentActions({ payment, onUpdate }) {
 
       const result = await response.json();
 
-      if (result.success) {
-        onUpdate(result.data);
-
-        alert(`Payment ${status} successfully.`);
+      if (!response.ok || !result.success) {
+        setToast({
+          type: "error",
+          message: result.message || "Payment update failed.",
+        });
+        return;
       }
+
+      onUpdate(result.data);
+
+      setToast({
+        type: "success",
+        message: `Payment ${status} successfully.`,
+      });
     } catch (error) {
       console.error(error);
 
-      alert("Payment update failed.");
+      setToast({
+        type: "error",
+        message: "Unable to update payment. Please try again.",
+      });
     }
   }
 
@@ -59,6 +70,13 @@ export default function PaymentActions({ payment, onUpdate }) {
   return (
     <>
       <div className="payment-actions">
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+          />
+        )}
         {canVerifyPayment && (
           <>
             <button className="payment-approve-btn" onClick={openApprove}>
@@ -84,7 +102,11 @@ export default function PaymentActions({ payment, onUpdate }) {
           }}
           onConfirm={() => {
             if (action === "reject" && verificationNotes.trim() === "") {
-              alert("Verification notes are required.");
+              setToast({
+                type: "error",
+                message:
+                  "Verification notes are required when rejecting a payment.",
+              });
 
               return;
             }
