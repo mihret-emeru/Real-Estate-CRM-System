@@ -8,11 +8,13 @@ import AnalyticsEmptyState from "@/components/analytics/AnalyticsEmptyState";
 import AnalyticsChart from "@/components/analytics/AnalyticsChart";
 import AnalyticsSection from "@/components/analytics/AnalyticsSection";
 import AnalyticsConversionRate from "@/components/analytics/AnalyticsConversionRate";
+import Toast from "@/components/common/Toast";
 import "@/styles/analytics.css";
 
 export default function AnalyticsPage() {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState(null);
 
   async function fetchAnalytics(filters = {}) {
     try {
@@ -36,7 +38,10 @@ export default function AnalyticsPage() {
       const result = await response.json();
 
       if (!result.success) {
-        alert(result.message || "Failed to load analytics.");
+        setToast({
+          type: "error",
+          message: result.message || "Failed to load analytics.",
+        });
         return;
       }
 
@@ -44,7 +49,10 @@ export default function AnalyticsPage() {
     } catch (error) {
       console.error("Failed to load analytics:", error);
 
-      alert("Failed to load analytics.");
+      setToast({
+        type: "error",
+        message: "Failed to load analytics. Please try again.",
+      });
     } finally {
       setLoading(false);
     }
@@ -59,6 +67,13 @@ export default function AnalyticsPage() {
 
   return (
     <div className="analytics-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <div className="analytics-page-header">
         <h1>Analytics</h1>
 

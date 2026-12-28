@@ -11,12 +11,14 @@ import ReportChart from "@/components/reports/ReportChart";
 import ReportActions from "@/components/reports/ReportActions";
 import ReportEmptyState from "@/components/reports/ReportEmptyState";
 import ReportOverview from "@/components/reports/ReportOverview";
+import Toast from "@/components/common/Toast";
 
 export default function ReportsPage() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [reportPeriod, setReportPeriod] = useState("daily");
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     handleGenerateReport({
@@ -80,7 +82,10 @@ export default function ReportsPage() {
       const result = await response.json();
 
       if (!result.success) {
-        alert(result.message || "Failed to generate report.");
+        setToast({
+          type: "error",
+          message: result.message || "Failed to generate report.",
+        });
         return;
       }
 
@@ -98,7 +103,11 @@ export default function ReportsPage() {
       setShowReport(true);
     } catch (error) {
       console.error("Failed to generate report:", error);
-      alert("Failed to generate report.");
+
+      setToast({
+        type: "error",
+        message: "Failed to generate report. Please try again.",
+      });
     } finally {
       setLoading(false);
     }
@@ -106,7 +115,10 @@ export default function ReportsPage() {
 
   async function handleExportPDF() {
     if (!report) {
-      alert("Please generate a report first.");
+      setToast({
+        type: "error",
+        message: "Please generate a report first.",
+      });
       return;
     }
 
@@ -169,15 +181,26 @@ export default function ReportsPage() {
       });
 
       doc.save(`${report.reportType}-report.pdf`);
+      setToast({
+        type: "success",
+        message: "PDF report exported successfully.",
+      });
     } catch (error) {
       console.error("PDF export failed:", error);
-      alert("Failed to export PDF.");
+
+      setToast({
+        type: "error",
+        message: "Failed to export PDF. Please try again.",
+      });
     }
   }
 
   async function handleExportExcel() {
     if (!report) {
-      alert("Please generate a report first.");
+      setToast({
+        type: "error",
+        message: "Please generate a report first.",
+      });
       return;
     }
 
@@ -211,9 +234,17 @@ export default function ReportsPage() {
       XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
 
       XLSX.writeFile(workbook, `${report.reportType}-report.xlsx`);
+      setToast({
+        type: "success",
+        message: "Excel report exported successfully.",
+      });
     } catch (error) {
       console.error("Excel export failed:", error);
-      alert("Failed to export Excel.");
+
+      setToast({
+        type: "error",
+        message: "Failed to export Excel. Please try again.",
+      });
     }
   }
 
@@ -257,6 +288,13 @@ export default function ReportsPage() {
 
   return (
     <div className="reports-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <ReportHeader />
 
       <section className="reports-configuration">
