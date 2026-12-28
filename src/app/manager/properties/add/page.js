@@ -7,6 +7,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import BackLink from "@/components/common/BackLink";
+import Toast from "@/components/common/Toast";
 import "@/styles/add-property.css";
 
 const PropertyLocationPicker = dynamic(
@@ -48,6 +49,16 @@ export default function AddPropertyPage() {
   const [selectedImages, setSelectedImages] = useState([]);
   const [agents, setAgents] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [redirectUrl, setRedirectUrl] = useState("");
+
+  function handleToastClose() {
+    setToast(null);
+
+    if (redirectUrl) {
+      router.push(redirectUrl);
+    }
+  }
 
   useEffect(() => {
     async function fetchAgents() {
@@ -147,21 +158,39 @@ export default function AddPropertyPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        router.push("/manager/properties");
-      } else {
-        console.error(data.message);
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to create property.");
       }
+
+      setRedirectUrl("/manager/properties");
+
+      setToast({
+        message: "Property created successfully.",
+        type: "success",
+      });
     } catch (error) {
-      console.error(error);
-      alert("Failed to create property.");
+      console.error("Create property error:", error);
+
+      setToast({
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to create property. Please try again.",
+        type: "error",
+      });
     } finally {
       setSubmitting(false);
     }
   }
   return (
     <div className="add-property-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={handleToastClose}
+        />
+      )}
       <BackLink href="/manager/properties" label="Back to Properties" />
       <div className="page-title">
         <h1>Add New Property</h1>
