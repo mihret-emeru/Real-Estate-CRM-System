@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FaArrowLeft, FaUserPlus } from "react-icons/fa";
+import Toast from "@/components/common/Toast";
 
 import CustomDropdown from "@/components/common/CustomDropdown";
 
@@ -22,7 +23,8 @@ export default function AdminAddUserPage() {
   });
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
+  const [redirectUrl, setRedirectUrl] = useState("");
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -33,12 +35,21 @@ export default function AdminAddUserPage() {
     }));
   }
 
+  function handleToastClose() {
+    setToast(null);
+
+    if (redirectUrl) {
+      router.push(redirectUrl);
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
     try {
       setLoading(true);
-      setError("");
+      setToast(null);
+      setRedirectUrl("");
 
       const response = await fetch("/api/users", {
         method: "POST",
@@ -54,13 +65,22 @@ export default function AdminAddUserPage() {
         throw new Error(data.message || "Failed to create user.");
       }
 
-      router.push(`/admin/users/${data.data._id}`);
+      setRedirectUrl(`/admin/users/${data.data._id}`);
+
+      setToast({
+        message: `${data.data.name} was created successfully.`,
+        type: "success",
+      });
     } catch (error) {
       console.error("Create user error:", error);
 
-      setError(
-        error instanceof Error ? error.message : "Failed to create user.",
-      );
+      setToast({
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to create user. Please try again.",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -68,6 +88,13 @@ export default function AdminAddUserPage() {
 
   return (
     <div className="admin-user-form-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={handleToastClose}
+        />
+      )}
       <div className="admin-user-form-topbar">
         <Link href="/admin/users" className="admin-user-form-back">
           <FaArrowLeft />
@@ -185,8 +212,6 @@ export default function AdminAddUserPage() {
             </div>
           </div>
         </section>
-
-        {error && <div className="admin-user-form-error">{error}</div>}
 
         <div className="admin-user-form-actions">
           <Link href="/admin/users">Cancel</Link>

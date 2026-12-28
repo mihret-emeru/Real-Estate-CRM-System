@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Toast from "@/components/common/Toast";
 import { useParams, useRouter } from "next/navigation";
 import LeadForm from "@/components/leads/LeadForm";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
@@ -13,6 +14,8 @@ export default function EditLeadPage() {
 
   const [lead, setLead] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState(null);
+  const [redirectUrl, setRedirectUrl] = useState("");
 
   useEffect(() => {
     async function fetchLead() {
@@ -35,6 +38,14 @@ export default function EditLeadPage() {
     }
   }, [id]);
 
+  function handleToastClose() {
+    setToast(null);
+
+    if (redirectUrl) {
+      router.push(redirectUrl);
+    }
+  }
+
   async function handleUpdateLead(formData) {
     try {
       const response = await fetch(`/api/leads/${id}`, {
@@ -47,13 +58,27 @@ export default function EditLeadPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        router.push(`/manager/leads/${id}`);
-      } else {
-        alert(data.message);
+      if (!response.ok || !data.success) {
+        setToast({
+          message: data.message || "Failed to update lead.",
+          type: "error",
+        });
+        return;
       }
+
+      setRedirectUrl(`/manager/leads/${id}`);
+
+      setToast({
+        message: "Lead information updated successfully.",
+        type: "success",
+      });
     } catch (error) {
-      console.error(error);
+      console.error("Update lead error:", error);
+
+      setToast({
+        message: "Something went wrong while updating the lead.",
+        type: "error",
+      });
     }
   }
 
@@ -63,6 +88,13 @@ export default function EditLeadPage() {
 
   return (
     <div className="edit-lead-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={handleToastClose}
+        />
+      )}
       <div className="page-title">
         <BackLink href="/manager/leads" label="Back to Leads" />
         <h1>Edit Lead</h1>

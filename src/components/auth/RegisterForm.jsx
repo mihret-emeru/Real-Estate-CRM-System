@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Toast from "@/components/common/Toast";
 import Image from "next/image";
 import Link from "next/link";
 import CustomDropdown from "@/components/common/CustomDropdown";
@@ -27,6 +28,8 @@ export default function RegisterForm({ propertyId, conversion, returnTo }) {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [redirectUrl, setRedirectUrl] = useState("");
   const passwordRules = {
     minLength: formData.password.length >= 8,
     uppercase: /[A-Z]/.test(formData.password),
@@ -58,6 +61,14 @@ export default function RegisterForm({ propertyId, conversion, returnTo }) {
       ...current,
       currency: value,
     }));
+  };
+
+  const handleToastClose = () => {
+    setToast(null);
+
+    if (redirectUrl) {
+      window.location.href = redirectUrl;
+    }
   };
 
   const handleRegister = async (e) => {
@@ -114,7 +125,7 @@ export default function RegisterForm({ propertyId, conversion, returnTo }) {
         return;
       }
 
-      alert("Account created successfully!");
+      let destination = "/login";
 
       if (propertyId && conversion) {
         const loginParams = new URLSearchParams();
@@ -126,10 +137,15 @@ export default function RegisterForm({ propertyId, conversion, returnTo }) {
           loginParams.set("returnTo", returnTo);
         }
 
-        window.location.href = `/login?${loginParams.toString()}`;
-        return;
+        destination = `/login?${loginParams.toString()}`;
       }
-      window.location.href = "/login";
+
+      setRedirectUrl(destination);
+
+      setToast({
+        message: "Your account has been created successfully. Welcome!",
+        type: "success",
+      });
     } catch (error) {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -148,6 +164,13 @@ export default function RegisterForm({ propertyId, conversion, returnTo }) {
 
   return (
     <div className="register-card">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={handleToastClose}
+        />
+      )}
       <Image
         src="/images/logo.jpg"
         alt="Real Estate CRM"
