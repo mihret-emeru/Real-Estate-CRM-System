@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { FaEye, FaEdit, FaTrash, FaDownload, FaBan } from "react-icons/fa";
 import ConfirmToast from "@/components/common/ConfirmToast";
+import Toast from "@/components/common/Toast";
 
 import ActionsDropdown from "@/components/common/ActionsDropdown";
 import "@/styles/actions-dropdown.css";
 
 export default function ContractActions({ contract, onDelete }) {
   const [confirmation, setConfirmation] = useState(null);
+  const [toast, setToast] = useState(null);
 
   function handleCancel() {
     setConfirmation({
@@ -44,7 +46,12 @@ export default function ContractActions({ contract, onDelete }) {
       return true;
     } catch (error) {
       console.error("Cancel contract error:", error);
-      alert(error.message || "Failed to cancel contract.");
+
+      setToast({
+        type: "error",
+        message: error.message || "Failed to cancel contract.",
+      });
+
       return false;
     }
   }
@@ -93,6 +100,13 @@ export default function ContractActions({ contract, onDelete }) {
 
   return (
     <>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <ActionsDropdown actions={actions} />
 
       {confirmation && (

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import BackLink from "@/components/common/BackLink";
-
+import ConfirmToast from "@/components/common/ConfirmToast";
 import {
   FaUser,
   FaUserTie,
@@ -27,6 +27,7 @@ export default function ManagerContractRequestDetailsPage() {
   const [reviewLoading, setReviewLoading] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [reviewMessage, setReviewMessage] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
     async function fetchRequest() {
@@ -61,20 +62,28 @@ export default function ManagerContractRequestDetailsPage() {
     if (!date) return "-";
     return new Date(date).toLocaleDateString();
   }
-  async function handleReview(action) {
+  function handleReview(action) {
     if (action === "reject" && !rejectionReason.trim()) {
       setReviewMessage("Please provide a rejection reason.");
       return;
     }
 
-    const confirmed = window.confirm(
-      action === "approve"
-        ? "Are you sure you want to approve this contract request?"
-        : "Are you sure you want to reject this contract request?",
-    );
+    setConfirmation({
+      title:
+        action === "approve"
+          ? "Approve contract request?"
+          : "Reject contract request?",
+      message:
+        action === "approve"
+          ? "Are you sure you want to approve this contract request?"
+          : "Are you sure you want to reject this contract request?",
+      confirmText: action === "approve" ? "Yes, approve" : "Yes, reject",
+      variant: action === "approve" ? "success" : "warning",
+      onConfirm: () => submitReview(action),
+    });
+  }
 
-    if (!confirmed) return;
-
+  async function submitReview(action) {
     try {
       setReviewLoading(true);
       setReviewMessage("");
@@ -104,8 +113,11 @@ export default function ManagerContractRequestDetailsPage() {
       }));
 
       setReviewMessage(result.message);
+
+      return true;
     } catch (error) {
       setReviewMessage(error.message || "Something went wrong.");
+      return false;
     } finally {
       setReviewLoading(false);
     }
@@ -118,6 +130,12 @@ export default function ManagerContractRequestDetailsPage() {
   if (error || !request) {
     return (
       <div className="manager-contract-request-details-page">
+        {confirmation && (
+          <ConfirmToast
+            {...confirmation}
+            onClose={() => setConfirmation(null)}
+          />
+        )}
         <BackLink href="/manager/contract-requests" label="Back to Requests" />
         <div className="manager-request-details-error">
           {error || "Contract request not found."}

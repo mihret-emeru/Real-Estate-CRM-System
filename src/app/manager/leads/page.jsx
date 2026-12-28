@@ -6,6 +6,7 @@ import LeadTable from "@/components/leads/LeadTable";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ConfirmToast from "@/components/common/ConfirmToast";
+import Toast from "@/components/common/Toast";
 import {
   FaPlus,
   FaUsers,
@@ -24,6 +25,7 @@ export default function LeadsPage() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [confirmation, setConfirmation] = useState(null);
+  const [toast, setToast] = useState(null);
 
   async function fetchLeads() {
     try {
@@ -71,10 +73,19 @@ export default function LeadsPage() {
       }
 
       await fetchLeads();
+      setToast({
+        type: "success",
+        message: "Lead deleted successfully.",
+      });
       return true;
     } catch (error) {
       console.error("Delete lead error:", error);
-      alert(error.message || "Failed to delete lead.");
+
+      setToast({
+        type: "error",
+        message: error.message || "Failed to delete lead.",
+      });
+
       return false;
     }
   }
@@ -105,6 +116,13 @@ export default function LeadsPage() {
 
   return (
     <div className="leads-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {confirmation && (
         <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
       )}

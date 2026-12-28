@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import LeadTimeline from "@/components/leads/LeadTimeline";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ConfirmToast from "@/components/common/ConfirmToast";
+import Toast from "@/components/common/Toast";
 import {
   FaChartLine,
   FaFire,
@@ -31,6 +32,7 @@ export default function LeadDetailsPage() {
   const [lead, setLead] = useState(null);
   const [loading, setLoading] = useState(true);
   const [confirmation, setConfirmation] = useState(null);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     async function fetchLead() {
@@ -89,7 +91,12 @@ export default function LeadDetailsPage() {
       return true;
     } catch (error) {
       console.error("Delete lead error:", error);
-      alert(error.message || "Failed to delete lead.");
+
+      setToast({
+        type: "error",
+        message: error.message || "Failed to delete lead.",
+      });
+
       return false;
     }
   }
@@ -123,6 +130,13 @@ export default function LeadDetailsPage() {
 
   return (
     <div className="lead-details-page">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {confirmation && (
         <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
       )}
