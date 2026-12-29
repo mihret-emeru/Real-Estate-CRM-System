@@ -421,3 +421,48 @@
   font-size: 13px;
   flex-shrink: 0;
 }
+.agent-leads-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.agent-add-lead-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 20px;
+  border: 1px solid #02483e;
+  border-radius: 10px;
+  background: #02483e;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.agent-add-lead-btn:hover {
+  background: #036052;
+  border-color: #036052;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(2, 72, 62, 0.16);
+}
+
+.agent-add-lead-btn svg {
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .agent-leads-header-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .agent-add-lead-btn {
+    width: 100%;
+  }
+}

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import CustomDropdown from "@/components/common/CustomDropdown";
+import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
+import "react-phone-number-input/style.css";
+import Toast from "@/components/common/Toast";
 import "@/styles/leadform.css";
 
 export default function LeadForm({
@@ -18,6 +21,7 @@ export default function LeadForm({
     status: initialData.status || "new",
     notes: initialData.notes || "",
   });
+  const [toast, setToast] = useState(null);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -27,9 +31,16 @@ export default function LeadForm({
       [name]: value,
     }));
   }
-
   function handleSubmit(e) {
     e.preventDefault();
+
+    if (!formData.phone || !isValidPhoneNumber(formData.phone)) {
+      setToast({
+        type: "error",
+        message: "Please enter a valid international phone number.",
+      });
+      return;
+    }
 
     onSubmit(formData);
   }
@@ -60,14 +71,22 @@ export default function LeadForm({
         />
 
         <label>Phone Number</label>
-        <input
-          type="text"
-          name="phone"
-          value={formData.phone}
-          onChange={handleChange}
-          placeholder="Enter phone number"
-          required
-        />
+
+        <div className="lead-phone-input">
+          <PhoneInput
+            international
+            defaultCountry="ET"
+            countryCallingCodeEditable={false}
+            value={formData.phone || undefined}
+            onChange={(value) =>
+              setFormData((prev) => ({
+                ...prev,
+                phone: value || "",
+              }))
+            }
+            placeholder="Enter phone number"
+          />
+        </div>
         <div className="form-row">
           <div className="form-group">
             <label>Lead Source</label>
@@ -157,6 +176,13 @@ export default function LeadForm({
           {submitText}
         </button>
       </div>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </form>
   );
 }

@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FaUsers, FaUserCheck, FaPhone, FaTrophy } from "react-icons/fa";
+import Link from "next/link";
+
+import {
+  FaUsers,
+  FaUserCheck,
+  FaPhone,
+  FaTrophy,
+  FaPlus,
+} from "react-icons/fa";
 import CustomDropdown from "@/components/common/CustomDropdown";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 
@@ -99,9 +107,16 @@ export default function AgentLeadManagementPage() {
           </p>
         </div>
 
-        <div className="agent-leads-total">
-          <strong>{leads.length}</strong>
-          <span>Total Leads</span>
+        <div className="agent-leads-header-actions">
+          <Link href="/agent/leads/add" className="agent-add-lead-btn">
+            <FaPlus />
+            Add Lead
+          </Link>
+
+          <div className="agent-leads-total">
+            <strong>{leads.length}</strong>
+            <span>Total Leads</span>
+          </div>
         </div>
       </div>
 

@@ -165,3 +165,40 @@
     border-radius: 12px;
   }
 }
+.lead-phone-input {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.lead-phone-input .PhoneInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #dcd5c8;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.lead-phone-input .PhoneInput:focus-within {
+  border-color: #a48645;
+  box-shadow: 0 0 0 3px rgba(164, 134, 69, 0.12);
+}
+
+.lead-phone-input .PhoneInputInput {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+}
+
+.lead-phone-input .PhoneInputCountry {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
