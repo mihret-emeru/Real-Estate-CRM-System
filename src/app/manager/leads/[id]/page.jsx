@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import BackLink from "@/components/common/BackLink";
 import { useEffect, useState } from "react";
 import LeadTimeline from "@/components/leads/LeadTimeline";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ConfirmToast from "@/components/common/ConfirmToast";
 import Toast from "@/components/common/Toast";
+
 import {
   FaChartLine,
   FaFire,
@@ -14,7 +16,6 @@ import {
   FaUser,
   FaEnvelope,
   FaPhone,
-  FaArrowLeft,
   FaStickyNote,
   FaAddressBook,
   FaEdit,
@@ -142,10 +143,7 @@ export default function LeadDetailsPage() {
       )}
       <div className="lead-details-header">
         <div>
-          <Link href="/manager/leads" className="back-link">
-            <FaArrowLeft />
-            Back to Leads
-          </Link>
+          <BackLink href="/manager/leads" label="Back to Leads" />
 
           <h1>{lead.fullName}</h1>
 

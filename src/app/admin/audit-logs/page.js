@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import "@/styles/admin/audit-logs.css";
-
+import CustomDropdown from "@/components/common/CustomDropdown";
 import {
   FaArrowLeft,
   FaSearch,
@@ -278,44 +278,52 @@ export default function AuditLogsPage() {
           <div className="admin-audit-logs-filter">
             <FaFilter />
 
-            <select
+            <CustomDropdown
               value={moduleFilter}
-              onChange={(event) => {
-                setModuleFilter(event.target.value);
+              options={[
+                { value: "all", label: "All Modules" },
+                { value: "users", label: "Users" },
+                { value: "authentication", label: "Authentication" },
+                { value: "settings", label: "Settings" },
+                {
+                  value: "system_configuration",
+                  label: "System Configuration",
+                },
+                { value: "properties", label: "Properties" },
+                { value: "sales", label: "Sales" },
+                { value: "payments", label: "Payments" },
+              ]}
+              placeholder="All Modules"
+              onChange={(value) => {
+                setModuleFilter(value);
                 setPage(1);
               }}
-            >
-              <option value="all">All Modules</option>
-              <option value="users">Users</option>
-              <option value="authentication">Authentication</option>
-              <option value="settings">Settings</option>
-              <option value="system_configuration">System Configuration</option>
-              <option value="properties">Properties</option>
-              <option value="sales">Sales</option>
-              <option value="payments">Payments</option>
-            </select>
+            />
           </div>
 
           <div className="admin-audit-logs-filter">
-            <select
+            <CustomDropdown
               value={actionFilter}
-              onChange={(event) => {
-                setActionFilter(event.target.value);
+              options={[
+                { value: "all", label: "All Actions" },
+                { value: "created", label: "Created" },
+                { value: "updated", label: "Updated" },
+                { value: "deleted", label: "Deleted" },
+                { value: "activated", label: "Activated" },
+                { value: "deactivated", label: "Deactivated" },
+                { value: "role_changed", label: "Role Changed" },
+                { value: "login_failed", label: "Login Failed" },
+                {
+                  value: "authentication_failed",
+                  label: "Authentication Failed",
+                },
+              ]}
+              placeholder="All Actions"
+              onChange={(value) => {
+                setActionFilter(value);
                 setPage(1);
               }}
-            >
-              <option value="all">All Actions</option>
-              <option value="created">Created</option>
-              <option value="updated">Updated</option>
-              <option value="deleted">Deleted</option>
-              <option value="activated">Activated</option>
-              <option value="deactivated">Deactivated</option>
-              <option value="role_changed">Role Changed</option>
-              <option value="login_failed">Login Failed</option>
-              <option value="authentication_failed">
-                Authentication Failed
-              </option>
-            </select>
+            />
           </div>
         </div>
 

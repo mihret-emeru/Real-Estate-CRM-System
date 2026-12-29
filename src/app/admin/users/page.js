@@ -226,7 +226,7 @@ export default function AdminUsersPage() {
 
       setToast({
         type: "success",
-        message: `User ${action}d successfully.`,
+        message: "User account deleted successfully.",
       });
       return true;
     } catch (error) {

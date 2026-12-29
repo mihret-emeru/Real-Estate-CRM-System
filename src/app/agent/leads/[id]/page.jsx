@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import CustomDropdown from "@/components/common/CustomDropdown";
 import BackLink from "@/components/common/BackLink";
 import {
   FaArrowLeft,
@@ -358,18 +359,16 @@ export default function AgentLeadViewPage() {
                         <label htmlFor="paymentFrequency">
                           Payment Frequency
                         </label>
-                        <select
-                          id="paymentFrequency"
+                        <CustomDropdown
                           value={paymentFrequency}
-                          onChange={(event) =>
-                            setPaymentFrequency(event.target.value)
-                          }
-                          required
-                        >
-                          <option value="monthly">Monthly</option>
-                          <option value="quarterly">Quarterly</option>
-                          <option value="yearly">Yearly</option>
-                        </select>
+                          options={[
+                            { value: "monthly", label: "Monthly" },
+                            { value: "quarterly", label: "Quarterly" },
+                            { value: "yearly", label: "Yearly" },
+                          ]}
+                          placeholder="Select Payment Frequency"
+                          onChange={(value) => setPaymentFrequency(value)}
+                        />
                       </div>
                     </>
                   )}

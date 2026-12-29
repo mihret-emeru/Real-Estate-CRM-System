@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaBell, FaPalette, FaUser } from "react-icons/fa";
 import BackLink from "@/components/common/BackLink";
+import CustomDropdown from "@/components/common/CustomDropdown";
 import "@/styles/settings.css";
 
 const DEFAULT_SETTINGS = {
@@ -159,14 +160,15 @@ export default function SettingsPage() {
 
         <div className="settings-field">
           <label htmlFor="theme">Dashboard theme</label>
-          <select
-            id="theme"
+          <CustomDropdown
             value={settings.theme}
-            onChange={(event) => updateSetting("theme", event.target.value)}
-          >
-            <option value="light">Light mode</option>
-            <option value="dark">Partial Dark mode</option>
-          </select>
+            options={[
+              { value: "light", label: "Light mode" },
+              { value: "dark", label: "Partial Dark mode" },
+            ]}
+            placeholder="Select Theme"
+            onChange={(value) => updateSetting("theme", value)}
+          />
         </div>
       </section>
 

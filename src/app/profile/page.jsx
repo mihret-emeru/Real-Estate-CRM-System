@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession, signIn } from "next-auth/react";
 import { FaUserCircle, FaSave, FaArrowLeft, FaCamera } from "react-icons/fa";
 import BackLink from "@/components/common/BackLink";
+import CustomDropdown from "@/components/common/CustomDropdown";
 import Link from "next/link";
 import "@/styles/profile.css";
 
@@ -401,31 +402,40 @@ export default function ProfilePage() {
                     <label htmlFor="preferredPropertyType">
                       Preferred Property Type
                     </label>
-                    <select
-                      id="preferredPropertyType"
-                      name="preferredPropertyType"
+                    <CustomDropdown
                       value={form.preferredPropertyType}
-                      onChange={handleChange}
-                    >
-                      <option value="apartment">Apartment</option>
-                      <option value="villa">Villa</option>
-
-                      <option value="commercial">Commercial</option>
-                      <option value="other">Other</option>
-                    </select>
+                      options={[
+                        { value: "apartment", label: "Apartment" },
+                        { value: "villa", label: "Villa" },
+                        { value: "commercial", label: "Commercial" },
+                        { value: "other", label: "Other" },
+                      ]}
+                      placeholder="Select Property Type"
+                      onChange={(value) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          preferredPropertyType: value,
+                        }))
+                      }
+                    />
                   </div>
 
                   <div className="profile-field">
                     <label htmlFor="currency">Budget Currency</label>
-                    <select
-                      id="currency"
-                      name="currency"
+                    <CustomDropdown
                       value={form.currency}
-                      onChange={handleChange}
-                    >
-                      <option value="ETB">ETB — Ethiopian Birr</option>
-                      <option value="USD">USD — US Dollar</option>
-                    </select>
+                      options={[
+                        { value: "ETB", label: "ETB — Ethiopian Birr" },
+                        { value: "USD", label: "USD — US Dollar" },
+                      ]}
+                      placeholder="Select Currency"
+                      onChange={(value) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          currency: value,
+                        }))
+                      }
+                    />
                   </div>
 
                   <div className="profile-field">
