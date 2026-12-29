@@ -197,7 +197,7 @@ export async function POST(request, { params }) {
       process.env.NEXTAUTH_URL || "http://localhost:3000"
     ).replace(/\/$/, "");
 
-    const callbackUrl = `${baseUrl}/api/webhooks/chapa`;
+    const callbackUrl = `${baseUrl}/api/client/payments/${payment._id}/chapa/callback`;
 
     const returnUrl =
       `${baseUrl}/client/payments/${payment._id}` +

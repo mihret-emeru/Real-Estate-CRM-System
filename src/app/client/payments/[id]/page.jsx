@@ -81,6 +81,13 @@ export default function ClientPaymentDetailsPage() {
   // ============================================================
 
   useEffect(() => {
+    console.log("========== PAYMENT PAGE DEBUG ==========");
+    console.log("Payment ID:", id);
+    console.log("Payment Result:", paymentResult);
+    console.log("Transaction Reference:", txRef);
+    console.log("Current URL:", window.location.href);
+    console.log("========================================");
+
     if (!id) return;
 
     let cancelled = false;
@@ -112,11 +119,23 @@ export default function ClientPaymentDetailsPage() {
       setError("");
 
       try {
-        // ==========================================
-        // RETURNED FROM CHAPA
-        // ==========================================
+        // Read the return parameters directly from the browser URL.
+        const normalizedSearch = window.location.search.replace(/&amp;/g, "&");
 
-        if (paymentResult === "returned" && txRef) {
+        const currentParams = new URLSearchParams(normalizedSearch);
+
+        const currentPaymentResult =
+          currentParams.get("payment") || paymentResult;
+
+        const currentTxRef =
+          currentParams.get("tx_ref") || currentParams.get("trx_ref") || txRef;
+
+        console.log("CHAPA RETURN PARAMETERS:", {
+          payment: currentPaymentResult,
+          txRef: currentTxRef,
+        });
+
+        if (currentPaymentResult === "returned" && currentTxRef) {
           console.log("🔥 RETURNED FROM CHAPA — STARTING VERIFICATION");
 
           setVerifying(true);
@@ -134,8 +153,7 @@ export default function ClientPaymentDetailsPage() {
             console.log(
               `🔥 CHAPA VERIFICATION ATTEMPT ${attempt}/${maxAttempts}`,
             );
-
-            latestData = await verifyChapaPayment(txRef);
+            latestData = await verifyChapaPayment(currentTxRef);
 
             if (cancelled) return;
 
