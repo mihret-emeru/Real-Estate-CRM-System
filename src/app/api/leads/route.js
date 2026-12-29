@@ -4,6 +4,7 @@ import Lead from "@/models/Lead";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { createAuditLog } from "@/lib/auditLog";
+import { sendLeadInvitation } from "@/utils/sendLeadInvitation";
 
 export async function POST(request) {
   try {
@@ -25,8 +26,12 @@ export async function POST(request) {
     console.log(leadData);
 
     const lead = await Lead.create(leadData);
-    const session = await getServerSession(authOptions);
 
+    // Send the registration invitation without losing the created Lead
+    // if the email service is unavailable.
+    const invitation = await sendLeadInvitation(lead);
+
+    const session = await getServerSession(authOptions);
     await createAuditLog({
       action: "created",
       module: "leads",
@@ -50,6 +55,10 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: true,
+        message: invitation.sent
+          ? "Lead created successfully. Invitation email sent."
+          : "Lead created successfully, but the invitation email could not be sent.",
+        invitationSent: invitation.sent,
         data: lead,
       },
       {

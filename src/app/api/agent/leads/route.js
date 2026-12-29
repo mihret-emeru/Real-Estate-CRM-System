@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { createAuditLog } from "@/lib/auditLog";
-
+import { sendLeadInvitation } from "@/utils/sendLeadInvitation";
 import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 
@@ -151,6 +151,7 @@ export async function POST(request) {
         },
       ],
     });
+    const invitation = await sendLeadInvitation(lead);
 
     await createAuditLog({
       action: "created",
@@ -173,7 +174,10 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: true,
-        message: "Lead created successfully.",
+        message: invitation.sent
+          ? "Lead created successfully. Invitation email sent."
+          : "Lead created successfully, but the invitation email could not be sent.",
+        invitationSent: invitation.sent,
         data: lead,
       },
       { status: 201 },

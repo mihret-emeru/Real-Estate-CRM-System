@@ -25,7 +25,28 @@ const leadSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
+    // Client registration invitation tracking
+    registrationInviteTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
 
+    registrationInviteExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
+    registrationInviteSentAt: {
+      type: Date,
+      default: null,
+    },
+
+    registrationInviteStatus: {
+      type: String,
+      enum: ["not_sent", "sent", "failed"],
+      default: "not_sent",
+    },
     interestedProperty: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Property",
@@ -81,6 +102,7 @@ const leadSchema = new mongoose.Schema(
               "call",
               "meeting",
               "email",
+              "client_registered",
             ],
             required: true,
           },

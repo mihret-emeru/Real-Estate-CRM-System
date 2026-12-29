@@ -9,6 +9,7 @@ import {
   FaCalendarCheck,
   FaHome,
   FaHeart,
+  FaUserCheck,
 } from "react-icons/fa";
 
 export default function LeadTimeline({ activities }) {
@@ -25,6 +26,7 @@ export default function LeadTimeline({ activities }) {
     email: <FaEnvelope />,
     meeting: <FaCalendarCheck />,
     favorite_property: <FaHeart />,
+    client_registered: <FaUserCheck />,
   };
 
   const activityTitles = {
@@ -36,6 +38,7 @@ export default function LeadTimeline({ activities }) {
     meeting: "Meeting",
     email: "Email",
     favorite_property: "Favorite Property",
+    client_registered: "Lead Registered as a Client",
   };
 
   return (

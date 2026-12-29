@@ -42,6 +42,9 @@ export async function POST(request) {
       );
     }
 
+    // Normalize email after validating required fields
+    const normalizedEmail = email.trim().toLowerCase();
+
     // Validate password strength
     const passwordRegex =
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
@@ -80,7 +83,7 @@ export async function POST(request) {
 
     // Check if user already exists
     const existingUser = await User.findOne({
-      email,
+      email: normalizedEmail,
     });
 
     if (existingUser) {
@@ -129,7 +132,7 @@ export async function POST(request) {
     // Create new client
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       phone,
 
       password: hashedPassword,
@@ -144,27 +147,69 @@ export async function POST(request) {
     });
 
     // Create automatic lead and preserve QR property attribution.
-    await Lead.create({
-      fullName: user.name,
-      email: user.email,
-      phone: user.phone,
-      source: conversion === "qr_code" ? "qr_code" : "client_registration",
-      status: "new",
-      leadScore: LEAD_SCORE.CLIENT_REGISTRATION,
-      client: user._id,
+    // Find an existing lead created by a manager or agent.
+    const existingLead = await Lead.findOne({
+      email: normalizedEmail,
+      client: null,
+    }).sort({ createdAt: 1 });
 
-      ...(qrProperty && {
-        interestedProperty: qrProperty._id,
-        createdBy: qrProperty.assignedAgent || undefined,
-        notes: `Client registered through the QR Code for property ${qrProperty.title}.`,
-        activities: [
-          {
-            type: "created",
-            message: `Lead created through QR Code for property ${qrProperty.title}.`,
-          },
-        ],
-      }),
-    });
+    try {
+      if (existingLead) {
+        // Link the newly registered client to the original lead.
+        existingLead.client = user._id;
+
+        // Record the registration in the existing lead's timeline.
+        existingLead.activities.push({
+          type: "client_registered",
+          message: `${user.name} registered as a client. The client account has been linked successfully.`,
+          createdAt: new Date(),
+        });
+
+        // Preserve the original source, score, status and agent attribution.
+        // Only attach the QR property if the lead has no property yet.
+        if (qrProperty && !existingLead.interestedProperty) {
+          existingLead.interestedProperty = qrProperty._id;
+
+          existingLead.activities.push({
+            type: "property_interest",
+            message: `Client showed interest in ${qrProperty.title} through QR Code.`,
+            createdAt: new Date(),
+          });
+        }
+
+        await existingLead.save();
+      } else {
+        // No existing lead: create a new registration lead.
+        await Lead.create({
+          fullName: user.name,
+          email: normalizedEmail,
+          phone: user.phone || "",
+          source: conversion === "qr_code" ? "qr_code" : "client_registration",
+          status: "new",
+          leadScore: LEAD_SCORE.CLIENT_REGISTRATION,
+          client: user._id,
+
+          activities: [
+            {
+              type: "created",
+              message:
+                "Lead created automatically through client registration.",
+              createdAt: new Date(),
+            },
+          ],
+
+          ...(qrProperty && {
+            interestedProperty: qrProperty._id,
+            createdBy: qrProperty.assignedAgent || undefined,
+            notes: `Client registered through the QR Code for property ${qrProperty.title}.`,
+          }),
+        });
+      }
+    } catch (leadError) {
+      // Prevent an orphaned client account if lead linking/creation fails.
+      await User.findByIdAndDelete(user._id);
+      throw leadError;
+    }
 
     return Response.json(
       {
