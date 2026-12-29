@@ -156,6 +156,9 @@ export default function ManagerContractRequestDetailsPage() {
 
   return (
     <div className="manager-contract-request-details-page">
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
       <div className="manager-request-details-top">
         <BackLink href="/manager/contract-requests" label="Back to Requests" />
       </div>
