@@ -136,6 +136,11 @@ export const sidebarMenu = {
       icon: FaHeart,
     },
     {
+      title: "Requests",
+      href: "/client/requests",
+      icon: FaCalendarAlt,
+    },
+    {
       title: "Contracts",
       href: "/client/contracts",
       icon: FaFileContract,

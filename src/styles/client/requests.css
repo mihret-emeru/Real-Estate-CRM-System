@@ -1,0 +1,254 @@
+.client-requests-page {
+  width: 100%;
+  padding: 30px;
+}
+
+.client-requests-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.client-requests-header span {
+  color: #b08d57;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.client-requests-header h1 {
+  margin: 7px 0;
+  color: #26352b;
+  font-family: "Playfair Display", serif;
+  font-size: 32px;
+}
+
+.client-requests-header p {
+  margin: 0;
+  color: #7b837d;
+  font-size: 14px;
+}
+
+.client-requests-refresh {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 17px;
+  border: 1px solid #dce3d9;
+  border-radius: 8px;
+  background: #fff;
+  color: #526b55;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.client-request-section {
+  margin-bottom: 30px;
+  overflow: hidden;
+  border: 1px solid #e8e4dc;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(38, 53, 43, 0.04);
+}
+
+.client-request-section-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 22px;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.client-request-section-icon {
+  display: flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #f0f3ed;
+  color: #6f806f;
+  font-size: 19px;
+}
+
+.client-request-section-icon.viewing {
+  background: #faf4e7;
+  color: #b08d57;
+}
+
+.client-request-section-header h2 {
+  margin: 0 0 5px;
+  color: #354239;
+  font-size: 19px;
+}
+
+.client-request-section-header p {
+  margin: 0;
+  color: #858d85;
+  font-size: 12px;
+}
+
+.client-request-count {
+  margin-left: auto;
+  color: #7b837d;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.client-request-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.client-request-card {
+  padding: 21px 23px;
+  border-bottom: 1px solid #f0eee8;
+}
+
+.client-request-card:last-child {
+  border-bottom: none;
+}
+
+.client-request-card-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.client-request-card h3 {
+  margin: 0 0 10px;
+  color: #354239;
+  font-size: 15px;
+}
+
+.client-request-card p {
+  margin: 5px 0;
+  color: #7b837d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.client-request-note {
+  color: #a34e43 !important;
+}
+
+.client-request-scheduled {
+  color: #58845d !important;
+  font-weight: 600;
+}
+
+.client-request-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #faf3e4;
+  color: #a27c3e;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.client-request-status.approved,
+.client-request-status.accepted,
+.client-request-status.contract-created,
+.client-request-status.completed {
+  background: #edf5ed;
+  color: #58845d;
+}
+
+.client-request-status.rejected,
+.client-request-status.declined,
+.client-request-status.cancelled {
+  background: #fbefed;
+  color: #b65f54;
+}
+
+.client-request-empty {
+  display: flex;
+  min-height: 190px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 25px;
+  text-align: center;
+}
+
+.client-request-empty > svg {
+  margin-bottom: 12px;
+  color: #b08d57;
+  font-size: 29px;
+}
+
+.client-request-empty h3 {
+  margin: 0 0 7px;
+  color: #354239;
+  font-size: 16px;
+}
+
+.client-request-empty p {
+  max-width: 380px;
+  margin: 0;
+  color: #858d85;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.client-requests-error {
+  padding: 18px;
+  border: 1px solid #ebceca;
+  border-radius: 10px;
+  background: #fff4f2;
+  color: #a34e43;
+}
+
+.client-requests-error button {
+  padding: 9px 15px;
+  border: 1px solid #b65f54;
+  border-radius: 7px;
+  background: #fff;
+  color: #a34e43;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .client-requests-page {
+    padding: 18px;
+  }
+
+  .client-requests-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .client-requests-header h1 {
+    font-size: 27px;
+  }
+
+  .client-request-section-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 17px;
+  }
+
+  .client-request-count {
+    width: 100%;
+    margin-left: 61px;
+  }
+
+  .client-request-card {
+    padding: 17px;
+  }
+
+  .client-request-card-main {
+    flex-direction: column;
+  }
+}
