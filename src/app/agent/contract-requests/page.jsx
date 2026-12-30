@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import Toast from "@/components/common/Toast";
+import ConfirmToast from "@/components/common/ConfirmToast";
 
 import {
   FaFileContract,
@@ -24,6 +25,7 @@ export default function AgentContractRequestsPage() {
     message: "",
     type: "success",
   });
+  const [confirmation, setConfirmation] = useState(null);
 
   const fetchRequests = useCallback(async () => {
     try {
@@ -50,7 +52,7 @@ export default function AgentContractRequestsPage() {
     fetchRequests();
   }, [fetchRequests]);
 
-  async function handleReview(requestId, action) {
+  function handleReview(requestId, action) {
     const agentNote = (notes[requestId] || "").trim();
 
     if (action === "reject" && !agentNote) {
@@ -61,13 +63,23 @@ export default function AgentContractRequestsPage() {
       return;
     }
 
-    const confirmation =
-      action === "forward"
-        ? "Forward this contract request to the manager?"
-        : "Are you sure you want to reject this client contract request?";
+    const isForward = action === "forward";
 
-    if (!window.confirm(confirmation)) return;
+    setConfirmation({
+      title: isForward
+        ? "Forward request to manager?"
+        : "Reject client request?",
+      message: isForward
+        ? "Are you sure you want to forward this contract request to the manager for review?"
+        : "Are you sure you want to reject this client contract request? The rejection reason will be shared with the client.",
+      confirmText: isForward ? "Yes, forward request" : "Yes, reject request",
+      cancelText: "Cancel",
+      variant: isForward ? "success" : "warning",
+      onConfirm: () => performReview(requestId, action, agentNote),
+    });
+  }
 
+  async function performReview(requestId, action, agentNote) {
     try {
       setSubmittingId(requestId);
 
@@ -103,6 +115,8 @@ export default function AgentContractRequestsPage() {
       });
 
       await fetchRequests();
+
+      return true;
     } catch (error) {
       console.error("Contract request review error:", error);
 
@@ -110,6 +124,8 @@ export default function AgentContractRequestsPage() {
         message: error.message || "Failed to review contract request.",
         type: "error",
       });
+
+      return false;
     } finally {
       setSubmittingId("");
     }
@@ -177,7 +193,9 @@ export default function AgentContractRequestsPage() {
         type={toast.type}
         onClose={() => setToast({ message: "", type: "success" })}
       />
-
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
+      )}
       <div className="agent-contract-requests-header">
         <div>
           <span>AGENT WORKSPACE</span>

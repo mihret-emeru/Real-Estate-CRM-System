@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Toast from "@/components/common/Toast";
+import ConfirmToast from "@/components/common/ConfirmToast";
 import {
   FaEye,
   FaCheck,
@@ -38,6 +39,7 @@ export default function AgentAppointmentsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [viewMode, setViewMode] = useState("list");
   const [toast, setToast] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
 
   const [calendarDate, setCalendarDate] = useState(new Date());
 
@@ -117,7 +119,6 @@ export default function AgentAppointmentsPage() {
       return false;
     }
   }
-
   async function handleAccept(request) {
     const success = await updateRequest(request._id, {
       status: "accepted",
@@ -133,15 +134,31 @@ export default function AgentAppointmentsPage() {
         message: "Appointment accepted successfully.",
       });
     }
+
+    return success;
   }
 
-  async function handleDecline(request) {
-    const confirmed = window.confirm(
-      "Are you sure you want to decline this appointment?",
-    );
+  function handleDecline(request, closeModalOnSuccess = false) {
+    setConfirmation({
+      title: "Decline appointment?",
+      message:
+        "Are you sure you want to decline this appointment? The client will be notified of the decision.",
+      confirmText: "Yes, decline",
+      cancelText: "Cancel",
+      variant: "warning",
+      onConfirm: async () => {
+        const success = await performDecline(request);
 
-    if (!confirmed) return;
+        if (success && closeModalOnSuccess) {
+          closeViewModal();
+        }
 
+        return success;
+      },
+    });
+  }
+
+  async function performDecline(request) {
     const success = await updateRequest(request._id, {
       status: "declined",
     });
@@ -152,6 +169,8 @@ export default function AgentAppointmentsPage() {
         message: "Appointment declined.",
       });
     }
+
+    return success;
   }
 
   function openReschedule(request) {
@@ -355,6 +374,9 @@ export default function AgentAppointmentsPage() {
           type={toast.type}
           onClose={() => setToast(null)}
         />
+      )}
+      {confirmation && (
+        <ConfirmToast {...confirmation} onClose={() => setConfirmation(null)} />
       )}
       <div className="agent-appointments-header">
         <div>
@@ -811,10 +833,7 @@ export default function AgentAppointmentsPage() {
                 <button
                   type="button"
                   className="decline-appointment-btn"
-                  onClick={async () => {
-                    await handleDecline(selectedRequest);
-                    closeViewModal();
-                  }}
+                  onClick={() => handleDecline(selectedRequest, true)}
                 >
                   <FaTimes />
                   Decline
