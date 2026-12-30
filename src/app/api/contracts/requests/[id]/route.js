@@ -110,7 +110,10 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    if (action === "reject" && (!rejectionReason || !rejectionReason.trim())) {
+    if (
+      action === "reject" &&
+      (typeof rejectionReason !== "string" || !rejectionReason.trim())
+    ) {
       return NextResponse.json(
         { success: false, message: "Please provide a rejection reason." },
         { status: 400 },
@@ -128,6 +131,18 @@ export async function PATCH(request, { params }) {
       );
     }
 
+    // Only requests forwarded by the agent can be reviewed by managers.
+    if (contractRequest.workflowStatus !== "pending_manager_review") {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "This request has not been forwarded by the agent for manager review.",
+        },
+        { status: 400 },
+      );
+    }
+
     if (contractRequest.status !== "pending") {
       return NextResponse.json(
         {
@@ -138,48 +153,97 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    contractRequest.status = action === "approve" ? "approved" : "rejected";
+    const approved = action === "approve";
+
+    contractRequest.status = approved ? "approved" : "rejected";
+    contractRequest.workflowStatus = approved ? "approved" : "rejected";
     contractRequest.reviewedBy = session.user.id;
     contractRequest.reviewedAt = new Date();
-    contractRequest.rejectionReason =
-      action === "reject" ? rejectionReason.trim() : "";
+    contractRequest.rejectionReason = approved ? "" : rejectionReason.trim();
 
     await contractRequest.save();
 
-    const agent = await User.findById(contractRequest.agent).select("_id");
+    // Find the client associated with this contract request.
+    const lead = await Lead.findById(contractRequest.lead)
+      .select("client fullName")
+      .lean();
 
+    const agent = await User.findById(contractRequest.agent)
+      .select("_id")
+      .lean();
+
+    const notifications = [];
+
+    const notificationType = approved
+      ? "contract_request_approved"
+      : "contract_request_rejected";
+
+    const notificationTitle = approved
+      ? "Contract Request Approved"
+      : "Contract Request Rejected";
+
+    const notificationMessage = approved
+      ? "Your contract request has been approved by the manager. The next step is contract preparation."
+      : `Your contract request was rejected by the manager. Reason: ${rejectionReason.trim()}`;
+
+    // Notify the client.
+    if (lead?.client) {
+      notifications.push(
+        createNotification({
+          recipient: lead.client,
+          type: notificationType,
+          title: notificationTitle,
+          message: notificationMessage,
+          link: "/client/requests",
+          metadata: {
+            requestId: contractRequest._id.toString(),
+            status: contractRequest.status,
+          },
+        }),
+      );
+    }
+
+    // Notify the assigned agent.
     if (agent) {
-      const approved = action === "approve";
+      notifications.push(
+        createNotification({
+          recipient: agent._id,
+          type: notificationType,
+          title: notificationTitle,
+          message: approved
+            ? "The manager approved your contract request."
+            : `The manager rejected your contract request. Reason: ${rejectionReason.trim()}`,
+          link: "/agent/contract-requests",
+          metadata: {
+            requestId: contractRequest._id.toString(),
+            status: contractRequest.status,
+          },
+        }),
+      );
+    }
 
-      await createNotification({
-        recipient: agent._id,
-        type: approved
-          ? "contract_request_approved"
-          : "contract_request_rejected",
-        title: approved
-          ? "Contract Request Approved"
-          : "Contract Request Rejected",
-        message: approved
-          ? "Your contract request has been approved by the manager."
-          : `Your contract request was rejected. Reason: ${rejectionReason.trim()}`,
-        link: "/agent/contract-requests",
-        relatedId: contractRequest._id,
-        metadata: {
-          requestId: contractRequest._id,
-          status: contractRequest.status,
-        },
-      });
+    const notificationResults = await Promise.allSettled(notifications);
+
+    const failedNotifications = notificationResults.filter(
+      (result) => result.status === "rejected",
+    );
+
+    if (failedNotifications.length > 0) {
+      console.error(
+        "Some contract decision notifications failed:",
+        failedNotifications,
+      );
     }
 
     return NextResponse.json({
       success: true,
-      message:
-        action === "approve"
-          ? "Contract request approved successfully."
-          : "Contract request rejected successfully.",
+      message: approved
+        ? "Contract request approved successfully."
+        : "Contract request rejected successfully.",
       data: {
         _id: contractRequest._id,
         status: contractRequest.status,
+        workflowStatus: contractRequest.workflowStatus,
         reviewedAt: contractRequest.reviewedAt,
       },
     });

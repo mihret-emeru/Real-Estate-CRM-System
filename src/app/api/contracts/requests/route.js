@@ -28,8 +28,9 @@ export async function GET() {
     }
 
     await connectDB();
-
-    const requests = await ContractRequest.find({})
+    const requests = await ContractRequest.find({
+      workflowStatus: "pending_manager_review",
+    })
       .populate("agent", "name fullName email")
       .populate("lead", "fullName email phone status")
       .populate("property", "title price currency propertyType location")
