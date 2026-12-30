@@ -70,6 +70,36 @@ const contractRequestSchema = new mongoose.Schema(
       index: true,
     },
 
+    // Tracks the client-to-agent-to-manager review workflow.
+    workflowStatus: {
+      type: String,
+      enum: [
+        "awaiting_agent_review",
+        "pending_manager_review",
+        "approved",
+        "rejected",
+        "contract_created",
+      ],
+      default: "pending_manager_review",
+      index: true,
+    },
+
+    agentReviewedAt: {
+      type: Date,
+      default: null,
+    },
+
+    agentNote: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    forwardedToManagerAt: {
+      type: Date,
+      default: null,
+    },
+
     reviewedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

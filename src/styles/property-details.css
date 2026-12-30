@@ -235,3 +235,178 @@
 .details-delete-btn:hover {
   background: #dc2626;
 }
+
+/* CLIENT CONTRACT REQUEST */
+
+.client-contract-section {
+  border: 1px solid #e5e9df;
+}
+
+.client-contract-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.client-contract-heading h2 {
+  margin-bottom: 10px;
+}
+
+.client-contract-heading p {
+  color: #687568;
+  line-height: 1.6;
+}
+
+.client-request-contract-button {
+  border: none;
+  border-radius: 9px;
+  padding: 13px 22px;
+  background: #526b55;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.client-request-contract-button:hover:not(:disabled) {
+  background: #3e5542;
+}
+
+.client-request-contract-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.client-contract-unavailable {
+  margin-top: 18px;
+  color: #b45309;
+  background: #fff7ed;
+  padding: 12px 15px;
+  border-radius: 8px;
+}
+
+.client-contract-form {
+  margin-top: 25px;
+  padding-top: 22px;
+  border-top: 1px solid #e5e9df;
+}
+
+.client-contract-form h3 {
+  margin-bottom: 18px;
+  color: #344b38;
+}
+
+.client-contract-property-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 18px;
+  margin-bottom: 22px;
+  border-radius: 10px;
+  background: #f5f5ef;
+}
+
+.client-contract-property-summary span {
+  color: #718071;
+  font-size: 13px;
+}
+
+.client-contract-property-summary strong {
+  color: #344b38;
+  text-align: right;
+}
+
+.client-contract-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.client-contract-form-group label {
+  color: #344b38;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.client-contract-form-group input,
+.client-contract-form-group select,
+.client-contract-form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d9dfd5;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  outline: none;
+}
+
+.client-contract-form-group input:focus,
+.client-contract-form-group select:focus,
+.client-contract-form-group textarea:focus {
+  border-color: #789078;
+  box-shadow: 0 0 0 3px rgba(82, 107, 85, 0.1);
+}
+
+.client-contract-form-group textarea {
+  resize: vertical;
+}
+
+.client-contract-full-payment {
+  padding: 13px;
+  margin-bottom: 20px;
+  background: #f5f5ef;
+  color: #526b55;
+  border-radius: 8px;
+}
+
+.client-contract-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.client-contract-cancel-button {
+  border: 1px solid #d5dbd2;
+  border-radius: 9px;
+  padding: 12px 20px;
+  background: #fff;
+  color: #526b55;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.client-contract-cancel-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .client-contract-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .client-request-contract-button {
+    width: 100%;
+  }
+
+  .client-contract-property-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .client-contract-property-summary strong {
+    text-align: left;
+  }
+
+  .client-contract-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .client-contract-form-actions button {
+    width: 100%;
+  }
+}
