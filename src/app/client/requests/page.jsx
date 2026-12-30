@@ -163,9 +163,12 @@ export default function ClientRequestsPage() {
                           <p>Contract: {request.contract.contractNumber}</p>
                         )}
 
-                        {request.rejectionReason && (
+                        {(request.rejectionReason ||
+                          (request.status === "rejected" &&
+                            request.agentNote)) && (
                           <p className="client-request-note">
-                            Reason: {request.rejectionReason}
+                            Rejection Reason:{" "}
+                            {request.rejectionReason || request.agentNote}
                           </p>
                         )}
                       </div>

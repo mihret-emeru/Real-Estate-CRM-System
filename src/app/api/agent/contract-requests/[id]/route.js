@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import mongoose from "mongoose";
+import Property from "@/models/Property";
 
 import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
@@ -121,7 +122,26 @@ export async function PATCH(request, { params }) {
 
     contractRequest.workflowStatus = "rejected";
     contractRequest.status = "rejected";
+    contractRequest.rejectionReason = agentNote.trim();
+
     await contractRequest.save();
+
+    // Release the property if no other active contract request exists.
+    const otherActiveRequest = await ContractRequest.exists({
+      _id: { $ne: contractRequest._id },
+      property: contractRequest.property,
+      status: { $in: ["pending", "approved"] },
+      workflowStatus: {
+        $in: ["awaiting_agent_review", "pending_manager_review", "approved"],
+      },
+    });
+
+    if (!otherActiveRequest) {
+      await Property.updateOne(
+        { _id: contractRequest.property, status: "reserved" },
+        { $set: { status: "available" } },
+      );
+    }
 
     const clientId = contractRequest.lead?.client;
 

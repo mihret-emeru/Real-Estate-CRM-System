@@ -162,6 +162,24 @@ export async function PATCH(request, { params }) {
     contractRequest.rejectionReason = approved ? "" : rejectionReason.trim();
 
     await contractRequest.save();
+    // Release the property when the manager rejects the request.
+    if (!approved) {
+      const otherActiveRequest = await ContractRequest.exists({
+        _id: { $ne: contractRequest._id },
+        property: contractRequest.property,
+        status: { $in: ["pending", "approved"] },
+        workflowStatus: {
+          $in: ["awaiting_agent_review", "pending_manager_review", "approved"],
+        },
+      });
+
+      if (!otherActiveRequest) {
+        await Property.updateOne(
+          { _id: contractRequest.property, status: "reserved" },
+          { $set: { status: "available" } },
+        );
+      }
+    }
 
     // Find the client associated with this contract request.
     const lead = await Lead.findById(contractRequest.lead)

@@ -226,6 +226,9 @@ export async function POST(request) {
       status: "pending",
       workflowStatus: "awaiting_agent_review",
     });
+    // Reserve the property while the contract request is active.
+    property.status = "reserved";
+    await property.save();
 
     // 7. Notify the assigned agent.
     try {
