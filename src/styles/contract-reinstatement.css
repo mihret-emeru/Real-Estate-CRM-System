@@ -1,0 +1,153 @@
+.contract-reinstatement {
+  margin: 20px 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e5e9e6;
+  border-radius: 12px;
+}
+
+.contract-reinstatement-header,
+.reinstatement-schedule-header,
+.reinstatement-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contract-reinstatement-header {
+  margin-bottom: 22px;
+  color: #08705c;
+}
+
+.contract-reinstatement-header h2 {
+  margin: 0 0 6px;
+  color: #02483e;
+  font-size: 20px;
+}
+
+.contract-reinstatement-header p {
+  margin: 0;
+  color: #68736d;
+  font-size: 13px;
+}
+
+.reinstatement-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.reinstatement-field label {
+  color: #34433b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reinstatement-field input,
+.reinstatement-field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce3de;
+  border-radius: 8px;
+  background: #fff;
+  color: #26352e;
+  font: inherit;
+}
+
+.reinstatement-field input:focus,
+.reinstatement-field textarea:focus {
+  outline: none;
+  border-color: #08705c;
+}
+
+.reinstatement-schedule-header {
+  margin: 24px 0 14px;
+}
+
+.reinstatement-schedule-header h3 {
+  margin: 0;
+  color: #02483e;
+  font-size: 16px;
+}
+
+.reinstatement-schedule-header button,
+.reinstatement-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #08705c;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.reinstatement-installment {
+  margin-bottom: 14px;
+  padding: 15px;
+  border: 1px solid #e5e9e6;
+  border-radius: 9px;
+}
+
+.reinstatement-installment > strong {
+  display: block;
+  margin-bottom: 12px;
+  color: #02483e;
+}
+
+.reinstatement-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.reinstatement-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: #b44343;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.reinstatement-total {
+  margin: 18px 0;
+  padding: 13px;
+  border-radius: 8px;
+  background: #f3f6f2;
+  color: #34433b;
+}
+
+.reinstatement-total strong {
+  color: #08705c;
+}
+
+.reinstatement-submit {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .contract-reinstatement {
+    padding: 15px;
+  }
+
+  .reinstatement-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .reinstatement-schedule-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -3,6 +3,7 @@
 import InfoCard from "@/components/common/InfoCard";
 import PaymentScheduleTable from "./PaymentScheduleTable";
 import ContractDocument from "./ContractDocument";
+import ContractReinstatementPanel from "./ContractReinstatementPanel";
 import "@/styles/contract-details.css";
 
 export default function ContractDetails({ contract, setContract }) {
@@ -103,7 +104,7 @@ export default function ContractDetails({ contract, setContract }) {
         schedule={contract.paymentSchedule}
         currency={currency}
       />
-
+      <ContractReinstatementPanel contract={contract} />
       {/* Handles both generated & uploaded */}
       <ContractDocument contract={contract} onUpdate={setContract} />
     </div>
