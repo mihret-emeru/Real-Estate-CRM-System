@@ -4,7 +4,10 @@ import Contract from "@/models/Contract";
 import { createNotification } from "@/utils/createNotification";
 import { createAuditLog } from "@/lib/auditLog";
 
-export async function processDefaultWarnings({ now = new Date() } = {}) {
+export async function processDefaultWarnings({
+  now = new Date(),
+  contractId = null,
+} = {}) {
   await connectDB();
 
   const cutoffDate = new Date(now);
@@ -12,6 +15,7 @@ export async function processDefaultWarnings({ now = new Date() } = {}) {
   cutoffDate.setUTCDate(cutoffDate.getUTCDate() - 75);
 
   const payments = await Payment.find({
+    ...(contractId ? { contract: contractId } : {}),
     dueDate: { $lte: cutoffDate },
     paymentStatus: { $in: ["pending", "overdue", "rejected"] },
     $expr: {

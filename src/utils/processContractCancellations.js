@@ -5,7 +5,10 @@ import Property from "@/models/Property";
 import { createNotification } from "@/utils/createNotification";
 import { createAuditLog } from "@/lib/auditLog";
 
-export async function processContractCancellations({ now = new Date() } = {}) {
+export async function processContractCancellations({
+  now = new Date(),
+  contractId = null,
+} = {}) {
   await connectDB();
 
   const overdueCutoff = new Date(now);
@@ -16,6 +19,7 @@ export async function processContractCancellations({ now = new Date() } = {}) {
   warningCutoff.setDate(warningCutoff.getDate() - 15);
 
   const payments = await Payment.find({
+    ...(contractId ? { contract: contractId } : {}),
     dueDate: { $lte: overdueCutoff },
     paymentStatus: { $in: ["pending", "overdue", "rejected"] },
     $expr: {
