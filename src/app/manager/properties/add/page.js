@@ -293,10 +293,7 @@ export default function AddPropertyPage() {
 
           <CustomDropdown
             value={formData.paymentType}
-            options={[
-              { value: "full_payment", label: "Full Payment" },
-              { value: "installment", label: "Installment" },
-            ]}
+            options={[{ value: "installment", label: "Installment" }]}
             onChange={(value) =>
               setFormData((prev) => ({
                 ...prev,

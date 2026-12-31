@@ -43,7 +43,7 @@ const PropertySchema = new mongoose.Schema(
     paymentType: {
       type: String,
       enum: ["full_payment", "installment"],
-      default: "full_payment",
+      default: "installment",
     },
 
     // Location

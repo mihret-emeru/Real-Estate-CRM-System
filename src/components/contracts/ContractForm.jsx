@@ -126,14 +126,14 @@ export default function ContractForm({
       setIsSubmitting(false);
     }
   }
-
   function calculateInstallment(remainingBalance, months, frequency) {
     const balance = Number(remainingBalance);
     const totalMonths = Number(months);
 
-    if (!balance || !totalMonths) return 0;
+    if (!Number.isFinite(balance) || balance <= 0) return 0;
+    if (!Number.isInteger(totalMonths) || totalMonths <= 0) return 0;
 
-    let numberOfPayments = totalMonths;
+    let numberOfPayments = 1;
 
     switch (frequency) {
       case "monthly":
@@ -156,50 +156,91 @@ export default function ContractForm({
         numberOfPayments = totalMonths;
     }
 
-    return balance / numberOfPayments;
+    return Math.round((balance / numberOfPayments) * 100) / 100;
+  }
+
+  function addMonthsToDate(date, months) {
+    const result = new Date(date);
+    const originalDay = result.getDate();
+
+    result.setDate(1);
+    result.setMonth(result.getMonth() + months);
+
+    const lastDay = new Date(
+      result.getFullYear(),
+      result.getMonth() + 1,
+      0,
+    ).getDate();
+
+    result.setDate(Math.min(originalDay, lastDay));
+
+    return result;
   }
 
   function generatePaymentSchedule(balance, months, frequency, startDate) {
-    const schedule = [];
+    const totalBalance = Math.round(Number(balance) * 100);
+    const totalMonths = Number(months);
 
-    const amount = calculateInstallment(balance, months, frequency);
+    if (
+      !Number.isFinite(totalBalance) ||
+      totalBalance <= 0 ||
+      !Number.isInteger(totalMonths) ||
+      totalMonths <= 0 ||
+      !startDate
+    ) {
+      return [];
+    }
 
-    let paymentCount = 0;
+    let paymentCount = 1;
     let monthGap = 1;
 
     switch (frequency) {
       case "monthly":
-        paymentCount = months;
+        paymentCount = totalMonths;
         monthGap = 1;
         break;
 
       case "quarterly":
-        paymentCount = Math.ceil(months / 3);
+        paymentCount = Math.ceil(totalMonths / 3);
         monthGap = 3;
         break;
 
       case "yearly":
-        paymentCount = Math.ceil(months / 12);
+        paymentCount = Math.ceil(totalMonths / 12);
         monthGap = 12;
         break;
 
       case "one_time":
         paymentCount = 1;
-        monthGap = 0;
+        monthGap = totalMonths;
         break;
+
+      default:
+        paymentCount = totalMonths;
+        monthGap = 1;
     }
 
-    let date = new Date(startDate);
+    const baseAmount = Math.floor(totalBalance / paymentCount);
+    const start = new Date(`${startDate}T00:00:00`);
+
+    if (Number.isNaN(start.getTime())) return [];
+
+    const schedule = [];
 
     for (let i = 0; i < paymentCount; i++) {
+      const installmentAmount =
+        i === paymentCount - 1
+          ? totalBalance - baseAmount * (paymentCount - 1)
+          : baseAmount;
+
+      const monthsFromStart = Math.min((i + 1) * monthGap, totalMonths);
+
       schedule.push({
         installmentNumber: i + 1,
-        dueDate: new Date(date),
-        amount,
+        dueDate: addMonthsToDate(start, monthsFromStart),
+        amount: installmentAmount / 100,
         status: "pending",
       });
-
-      date.setMonth(date.getMonth() + monthGap);
     }
 
     return schedule;
@@ -533,20 +574,36 @@ export default function ContractForm({
 
             <input
               type="number"
+              min="1"
+              step="1"
               name="installmentMonths"
               value={formData.installmentMonths}
               onChange={(e) => {
                 const months = e.target.value;
+                const totalMonths = Number(months);
 
-                setFormData((prev) => ({
-                  ...prev,
-                  installmentMonths: months,
-                  installmentAmount: calculateInstallment(
-                    prev.remainingBalance,
-                    months,
-                    prev.paymentFrequency,
-                  ),
-                }));
+                setFormData((prev) => {
+                  let frequency = prev.paymentFrequency;
+
+                  if (frequency === "quarterly" && totalMonths < 3) {
+                    frequency = "monthly";
+                  }
+
+                  if (frequency === "yearly" && totalMonths < 12) {
+                    frequency = "monthly";
+                  }
+
+                  return {
+                    ...prev,
+                    installmentMonths: months,
+                    paymentFrequency: frequency,
+                    installmentAmount: calculateInstallment(
+                      prev.remainingBalance,
+                      months,
+                      frequency,
+                    ),
+                  };
+                });
               }}
             />
 
@@ -559,14 +616,22 @@ export default function ContractForm({
                   value: "monthly",
                   label: "Monthly",
                 },
-                {
-                  value: "quarterly",
-                  label: "Quarterly",
-                },
-                {
-                  value: "yearly",
-                  label: "Yearly",
-                },
+                ...(Number(formData.installmentMonths) >= 3
+                  ? [
+                      {
+                        value: "quarterly",
+                        label: "Quarterly",
+                      },
+                    ]
+                  : []),
+                ...(Number(formData.installmentMonths) >= 12
+                  ? [
+                      {
+                        value: "yearly",
+                        label: "Yearly",
+                      },
+                    ]
+                  : []),
                 {
                   value: "one_time",
                   label: "One Time",
