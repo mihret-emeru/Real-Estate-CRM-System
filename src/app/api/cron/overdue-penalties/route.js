@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { processOverduePenalties } from "@/utils/processOverduePenalties";
+import { processDefaultWarnings } from "@/utils/processDefaultWarnings";
+import { processContractCancellations } from "@/utils/processContractCancellations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,12 +26,19 @@ export async function GET(request) {
       );
     }
 
-    const results = await processOverduePenalties();
+    const penaltyResults = await processOverduePenalties();
+    const warningResults = await processDefaultWarnings();
+    const cancellationResults = await processContractCancellations();
 
     return NextResponse.json({
       success: true,
-      message: "Overdue penalty processing completed.",
-      results,
+      message:
+        "Overdue penalty, default warning, and cancellation processing completed.",
+      results: {
+        penalties: penaltyResults,
+        defaultWarnings: warningResults,
+        cancellations: cancellationResults,
+      },
     });
   } catch (error) {
     console.error("Overdue penalty cron error:", error);

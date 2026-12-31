@@ -79,6 +79,49 @@ const contractSchema = new mongoose.Schema(
       default: "pending_signature",
     },
 
+    defaultWarningSentAt: {
+      type: Date,
+      default: null,
+    },
+    autoCancelledAt: {
+      type: Date,
+      default: null,
+    },
+
+    cancellationHistory: [
+      {
+        cancelledAt: {
+          type: Date,
+          required: true,
+        },
+        reason: {
+          type: String,
+          default: "",
+        },
+        source: {
+          type: String,
+          enum: ["automatic_default", "manager"],
+          default: "automatic_default",
+        },
+      },
+    ],
+
+    reinstatementHistory: [
+      {
+        reinstatedAt: {
+          type: Date,
+          required: true,
+        },
+        reinstatedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        reason: {
+          type: String,
+          default: "",
+        },
+      },
+    ],
     clientSignature: {
       type: String,
       default: null,
