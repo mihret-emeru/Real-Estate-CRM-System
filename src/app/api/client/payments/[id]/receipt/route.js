@@ -46,7 +46,11 @@ export async function POST(request, { params }) {
     // Find payment
     // ==========================================
 
-    const payment = await Payment.findById(id);
+    const payment = await Payment.findOne({
+      _id: id,
+      client: session.user.id,
+      paymentStatus: { $ne: "superseded" },
+    });
 
     if (!payment) {
       return NextResponse.json(

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Payment from "@/models/Payment";
 import { createAuditLog } from "@/lib/auditLog";
+import { getPaymentRestriction } from "@/utils/paymentAuthorization";
 
 /**
  * Chapa Webhook
@@ -125,7 +126,15 @@ export async function POST(request) {
         transactionReference: txRef,
       });
     }
-
+    if (payment.paymentStatus === "superseded") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "This payment has been superseded and cannot be processed.",
+        },
+        { status: 409 },
+      );
+    }
     console.log("✅ Payment found:", String(payment._id));
 
     console.log("Current payment status:", payment.paymentStatus);
@@ -270,12 +279,12 @@ export async function POST(request) {
     // VERIFY AMOUNT
     // ============================================================
 
-    const expectedAmount = Number(payment.expectedAmount);
+    const restriction = getPaymentRestriction(payment);
 
+    const expectedAmount = Number(restriction.outstanding);
     const paidAmount = Number(verifiedTransaction?.amount);
 
     const expectedRounded = Number(expectedAmount.toFixed(2));
-
     const paidRounded = Number(paidAmount.toFixed(2));
 
     console.log("==========================================");
@@ -384,7 +393,7 @@ export async function POST(request) {
 
     payment.transactionReference = verifiedTxRef || txRef;
 
-    payment.paidAmount = paidRounded;
+    payment.paidAmount = Number(payment.paidAmount || 0) + paidRounded;
 
     payment.paymentDate = verifiedTransaction?.updated_at
       ? new Date(verifiedTransaction.updated_at)

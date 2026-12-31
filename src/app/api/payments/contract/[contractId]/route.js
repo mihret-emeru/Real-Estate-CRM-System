@@ -18,8 +18,12 @@ export async function GET(request, { params }) {
       .populate("property", "title")
       .populate("verifiedBy", "name email")
       .sort({ installmentNumber: 1 });
-
     const updatedPayments = payments.map((payment) => {
+      // Keep superseded installments unchanged for historical records.
+      if (payment.paymentStatus === "superseded") {
+        return payment;
+      }
+
       const status = checkOverduePayment(payment);
 
       if (status !== payment.paymentStatus) {

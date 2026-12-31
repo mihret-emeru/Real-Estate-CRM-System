@@ -70,6 +70,7 @@ export async function GET(request, { params }) {
     const payment = await Payment.findOne({
       _id: id,
       client: session.user.id,
+      paymentStatus: { $ne: "superseded" },
     }).populate("property", "title currency");
 
     if (!payment) {

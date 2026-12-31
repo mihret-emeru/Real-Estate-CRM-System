@@ -29,6 +29,18 @@ export function getPaymentRestriction(payment) {
 
   const penaltyApplied = penaltyAmount > 0;
 
+  if (payment.paymentStatus === "superseded") {
+    return {
+      restricted: true,
+      canPay: false,
+      daysOverdue,
+      outstanding,
+      penaltyAmount,
+      penaltyApplied,
+      authorizationActive: false,
+    };
+  }
+
   if (payment.paymentStatus === "paid" || outstanding <= 0) {
     return {
       restricted: false,

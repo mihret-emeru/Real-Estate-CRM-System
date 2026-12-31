@@ -38,6 +38,7 @@ export async function GET(request, { params }) {
     const payment = await Payment.findOne({
       _id: id,
       client: session.user.id,
+      paymentStatus: { $ne: "superseded" },
     })
       .populate("contract", "contractNumber status")
       .populate("property", "title price currency")
@@ -54,7 +55,7 @@ export async function GET(request, { params }) {
     }
 
     // Never change a completed payment back to another status.
-    if (payment.paymentStatus !== "paid") {
+    if (!["paid", "superseded"].includes(payment.paymentStatus)) {
       const status = checkOverduePayment(payment);
 
       if (status !== payment.paymentStatus) {

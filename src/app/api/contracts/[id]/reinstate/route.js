@@ -49,7 +49,8 @@ export async function POST(request, { params }) {
     if (
       !Number.isFinite(remainingBalance) ||
       remainingBalance < 0 ||
-      !Array.isArray(paymentSchedule)
+      !Array.isArray(paymentSchedule) ||
+      (remainingBalance > 0 && paymentSchedule.length === 0)
     ) {
       return NextResponse.json(
         {
@@ -160,7 +161,10 @@ export async function POST(request, { params }) {
           paymentStatus: { $in: ["pending", "overdue", "rejected"] },
         },
         {
-          $set: { paymentStatus: "superseded" },
+          $set: {
+            paymentStatus: "superseded",
+            penaltyStatus: "waived",
+          },
         },
       );
 
