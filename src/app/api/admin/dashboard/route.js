@@ -407,7 +407,9 @@ async function getRecentActivities(currentUsdToEtbRate) {
 }
 
 async function getRecentPayments() {
-  const payments = await Payment.find()
+  const payments = await Payment.find({
+    paymentStatus: { $ne: "superseded" },
+  })
     .sort({
       createdAt: -1,
     })

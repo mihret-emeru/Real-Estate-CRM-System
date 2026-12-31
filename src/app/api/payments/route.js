@@ -20,7 +20,9 @@ export async function GET(request) {
      *
      * Each Payment document represents one installment.
      */
-    const payments = await Payment.find()
+    const payments = await Payment.find({
+      paymentStatus: { $ne: "superseded" },
+    })
       .populate("client", "name email phone")
       .populate("lead", "fullName email phone status")
       .populate("contract", "contractNumber status")

@@ -96,6 +96,7 @@ const paymentSchema = new mongoose.Schema(
         "rejected",
         "review_required",
         "overdue",
+        "superseded",
       ],
       default: "pending",
     },

@@ -891,6 +891,7 @@ async function generateSalesReport(start, end, currentRate = 1) {
 
 async function generatePaymentReport(start, end, currentRate = 1) {
   const payments = await Payment.find({
+    paymentStatus: { $ne: "superseded" },
     dueDate: {
       $gte: start,
       $lte: end,

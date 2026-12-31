@@ -211,7 +211,10 @@ async function getAnalyticsData(start, end) {
 
     Contract.find(dateFilter).populate("property", "currency").lean(),
 
-    Payment.find(dateFilter)
+    Payment.find({
+      ...dateFilter,
+      paymentStatus: { $ne: "superseded" },
+    })
       .populate("contract", "currency exchangeRateToETB exchangeRateDate")
       .populate("property", "currency")
       .lean(),

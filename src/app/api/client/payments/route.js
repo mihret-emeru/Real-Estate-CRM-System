@@ -41,6 +41,7 @@ export async function GET() {
      */
     const payments = await Payment.find({
       client: session.user.id,
+      paymentStatus: { $ne: "superseded" },
     })
       .populate("contract", "contractNumber status")
       .populate("property", "title price currency")
