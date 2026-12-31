@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 
 import Payment from "@/models/Payment";
+import { getPaymentRestriction } from "@/utils/paymentAuthorization";
 
 export async function GET(request, { params }) {
   try {
@@ -245,17 +246,17 @@ export async function GET(request, { params }) {
     // AMOUNT
     // ==========================================
 
-    const expectedAmount = Number(payment.expectedAmount);
+    const restriction = getPaymentRestriction(payment);
 
+    const expectedAmount = Number(restriction.outstanding);
     const paidAmount = Number(transaction.amount);
 
     const expectedAmountRounded = Number(expectedAmount.toFixed(2));
-
     const paidAmountRounded = Number(paidAmount.toFixed(2));
 
     console.log("==========================================");
     console.log("AMOUNT COMPARISON");
-    console.log("Expected:", expectedAmountRounded);
+    console.log("Expected Outstanding:", expectedAmountRounded);
     console.log("Chapa:", paidAmountRounded);
     console.log("==========================================");
 
@@ -281,7 +282,6 @@ export async function GET(request, { params }) {
         { status: 400 },
       );
     }
-
     // ==========================================
     // CURRENCY
     // ==========================================
@@ -320,7 +320,7 @@ export async function GET(request, { params }) {
     payment.transactionReference =
       transaction.tx_ref || payment.transactionReference;
 
-    payment.paidAmount = paidAmountRounded;
+    payment.paidAmount = Number(payment.paidAmount || 0) + paidAmountRounded;
 
     payment.paymentDate = transaction.updated_at
       ? new Date(transaction.updated_at)

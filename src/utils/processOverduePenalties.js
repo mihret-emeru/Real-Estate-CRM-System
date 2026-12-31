@@ -1,6 +1,7 @@
 import connectDB from "@/lib/mongodb";
 import Payment from "@/models/Payment";
 import { createAuditLog } from "@/lib/auditLog";
+import "@/models/Contract";
 
 export async function processOverduePenalties({ now = new Date() } = {}) {
   await connectDB();

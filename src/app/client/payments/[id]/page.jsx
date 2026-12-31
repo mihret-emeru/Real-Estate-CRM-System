@@ -567,11 +567,8 @@ export default function ClientPaymentDetailsPage() {
 
   const currency = payment.property?.currency || "ETB";
 
-  const chapaLimit = 1000000;
-  const chapaAmount = Number(payment.expectedAmount);
-
-  const chapaAvailable =
-    currency === "ETB" && chapaAmount > 0 && chapaAmount <= chapaLimit;
+  const paymentRestriction = getPaymentRestriction(payment);
+  const outstandingAmount = paymentRestriction.outstanding;
 
   const isPaid = payment.paymentStatus === "paid";
 
@@ -582,19 +579,15 @@ export default function ClientPaymentDetailsPage() {
 
   const isRejected = payment.paymentStatus === "rejected";
 
-  const paymentRestriction = getPaymentRestriction(payment);
-
-  const daysOverdue = paymentRestriction.daysOverdue;
-
-  const outstandingAmount = paymentRestriction.outstanding;
-
-  const authorizationActive = paymentRestriction.authorizationActive;
-
-  const paymentRestricted = paymentRestriction.restricted;
-
   const isPayable =
     ["pending", "overdue"].includes(payment.paymentStatus) &&
     paymentRestriction.canPay;
+
+  const chapaLimit = 1000000;
+  const chapaAmount = Number(outstandingAmount);
+
+  const chapaAvailable =
+    currency === "ETB" && chapaAmount > 0 && chapaAmount <= chapaLimit;
 
   // ============================================================
   // UI
@@ -686,37 +679,48 @@ export default function ClientPaymentDetailsPage() {
       <div className="payment-overview-grid">
         <div className="payment-overview-card">
           <FaFileInvoiceDollar />
-
           <span>Expected Amount</span>
-
           <strong>
             {formatAmount(payment.expectedAmount)} {currency}
           </strong>
         </div>
 
+        {payment.penaltyStatus === "applied" &&
+          Number(payment.penaltyAmount) > 0 && (
+            <div className="payment-overview-card">
+              <FaExclamationTriangle />
+              <span>Overdue Penalty (10%)</span>
+              <strong>
+                {formatAmount(payment.penaltyAmount)} {currency}
+              </strong>
+            </div>
+          )}
+
         <div className="payment-overview-card">
           <FaMoneyBillWave />
-
           <span>Paid Amount</span>
-
           <strong>
             {formatAmount(payment.paidAmount)} {currency}
           </strong>
         </div>
 
         <div className="payment-overview-card">
+          <FaFileInvoiceDollar />
+          <span>Outstanding Amount</span>
+          <strong>
+            {formatAmount(outstandingAmount)} {currency}
+          </strong>
+        </div>
+
+        <div className="payment-overview-card">
           <FaCalendarAlt />
-
           <span>Due Date</span>
-
           <strong>{formatDate(payment.dueDate)}</strong>
         </div>
 
         <div className="payment-overview-card">
           <FaFileInvoiceDollar />
-
           <span>Contract</span>
-
           <strong>{payment.contract?.contractNumber || "-"}</strong>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FaLock, FaCheckCircle, FaClock } from "react-icons/fa";
+import { getPaymentRestriction } from "@/utils/paymentAuthorization";
 import "@/styles/paymentauthorizationpanel.css";
 
 export default function PaymentAuthorizationPanel({ payment, role, onUpdate }) {
@@ -11,26 +12,13 @@ export default function PaymentAuthorizationPanel({ payment, role, onUpdate }) {
 
   const authorization = payment.paymentAuthorization || {};
 
-  const dueDate = new Date(payment.dueDate);
-  dueDate.setHours(0, 0, 0, 0);
+  const paymentRestriction = getPaymentRestriction(payment);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const daysOverdue = paymentRestriction.daysOverdue;
 
-  const daysOverdue = Math.max(0, Math.floor((today - dueDate) / 86400000));
+  const restricted = paymentRestriction.restricted;
 
-  const outstanding = Math.max(
-    Number(payment.expectedAmount || 0) - Number(payment.paidAmount || 0),
-    0,
-  );
-
-  const restricted =
-    daysOverdue >= 10 && outstanding > 0 && payment.paymentStatus !== "paid";
-
-  const authorizationActive =
-    authorization.status === "approved" &&
-    authorization.expiresAt &&
-    new Date(authorization.expiresAt) > new Date();
+  const authorizationActive = paymentRestriction.authorizationActive;
 
   if (
     !restricted ||

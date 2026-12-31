@@ -139,7 +139,7 @@ export async function POST(request, { params }) {
     // Amount
     // ==========================================
 
-    const amount = Number(payment.expectedAmount);
+    const amount = Number(restriction.outstanding);
     const currency = payment.property?.currency || "ETB";
 
     if (!Number.isFinite(amount) || amount <= 0) {
