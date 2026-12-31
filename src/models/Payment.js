@@ -48,6 +48,39 @@ const paymentSchema = new mongoose.Schema(
       default: 0,
     },
 
+    // ==========================================
+    // OVERDUE PENALTY
+    // ==========================================
+
+    penaltyAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    penaltyBaseAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    penaltyRate: {
+      type: Number,
+      default: 10,
+      min: 0,
+    },
+
+    penaltyStatus: {
+      type: String,
+      enum: ["not_applied", "applied", "waived"],
+      default: "not_applied",
+    },
+
+    penaltyAppliedAt: {
+      type: Date,
+      default: null,
+    },
+
     paymentMethod: {
       type: String,
       enum: ["receipt", "chapa"],

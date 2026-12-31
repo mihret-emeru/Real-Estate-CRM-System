@@ -10,6 +10,8 @@ export function getPaymentRestriction(payment) {
       canPay: false,
       daysOverdue: 0,
       outstanding,
+      penaltyAmount: Number(payment.penaltyAmount || 0),
+      authorizationActive: false,
     };
   }
 
@@ -24,7 +26,10 @@ export function getPaymentRestriction(payment) {
     Math.floor((today.getTime() - dueDate.getTime()) / 86400000),
   );
 
-  const restricted = daysOverdue >= 10;
+  const penaltyAmount = Number(payment.penaltyAmount || 0);
+
+  const penaltyApplied =
+    payment.penaltyStatus === "applied" && penaltyAmount > 0;
 
   const authorization = payment.paymentAuthorization || {};
 
@@ -33,11 +38,21 @@ export function getPaymentRestriction(payment) {
     authorization.expiresAt &&
     new Date(authorization.expiresAt) > new Date();
 
+  // Before Day 10: payment is open.
+  // Day 10–29: manager authorization is required.
+  // Day 30 onward: payment reopens after penalty application.
+  const penaltyPeriodReached = daysOverdue >= 30;
+
+  const restricted =
+    daysOverdue >= 10 && !(penaltyPeriodReached && penaltyApplied);
+
   return {
     restricted,
     canPay: !restricted || Boolean(authorizationActive),
     daysOverdue,
     outstanding,
+    penaltyAmount,
+    penaltyApplied,
     authorizationActive: Boolean(authorizationActive),
   };
 }
