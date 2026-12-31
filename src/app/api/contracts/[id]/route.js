@@ -6,6 +6,7 @@ import { createNotification } from "@/utils/createNotification";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { createAuditLog } from "@/lib/auditLog";
+import Payment from "@/models/Payment";
 
 export async function GET(request, { params }) {
   try {
@@ -87,6 +88,26 @@ export async function PUT(request, { params }) {
     Object.assign(contract, body);
 
     await contract.save();
+
+    // Synchronize existing unpaid payment records with the updated schedule.
+    if (Array.isArray(body.paymentSchedule)) {
+      for (const installment of body.paymentSchedule) {
+        await Payment.updateOne(
+          {
+            contract: contract._id,
+            installmentNumber: Number(installment.installmentNumber),
+            paymentStatus: { $in: ["pending", "overdue"] },
+            paidAmount: 0,
+          },
+          {
+            $set: {
+              dueDate: new Date(installment.dueDate),
+              expectedAmount: Number(installment.amount),
+            },
+          },
+        );
+      }
+    }
 
     await createAuditLog({
       action: previousStatus !== contract.status ? "status_changed" : "updated",

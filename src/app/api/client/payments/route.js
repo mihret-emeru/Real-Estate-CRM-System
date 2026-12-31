@@ -118,25 +118,28 @@ export async function GET() {
       .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
     const nextPayment = payablePayments[0] || null;
-
-    return NextResponse.json({
-      success: true,
-
-      data: updatedPayments,
-
-      summary: {
-        totalExpected,
-        totalPaid,
-        outstandingBalance,
-        totalPayments,
-        paidPayments,
-        pendingPayments,
-        pendingVerificationPayments,
-        reviewRequiredPayments,
+    return NextResponse.json(
+      {
+        success: true,
+        data: updatedPayments,
+        summary: {
+          totalExpected,
+          totalPaid,
+          outstandingBalance,
+          totalPayments,
+          paidPayments,
+          pendingPayments,
+          pendingVerificationPayments,
+          reviewRequiredPayments,
+        },
+        nextPayment,
       },
-
-      nextPayment,
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      },
+    );
   } catch (error) {
     console.error("Client payments API error:", error);
 

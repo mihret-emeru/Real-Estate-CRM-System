@@ -38,7 +38,13 @@ export default function ClientPaymentsPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch("/api/client/payments");
+        const response = await fetch("/api/client/payments", {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            "Cache-Control": "no-cache",
+          },
+        });
 
         const data = await response.json();
 
