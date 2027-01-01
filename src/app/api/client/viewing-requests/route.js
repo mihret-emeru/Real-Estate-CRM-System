@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 
 import Conversation from "@/models/Conversation";
+import Property from "@/models/Property";
 import ViewingRequest from "@/models/ViewingRequest";
 import Lead from "@/models/Lead";
 
@@ -155,13 +156,19 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    const { conversationId, requestedDate, requestedTime, message } = body;
+    const {
+      propertyId,
+      conversationId,
+      requestedDate,
+      requestedTime,
+      message,
+    } = body;
 
-    if (!conversationId) {
+    if (!propertyId && !conversationId) {
       return NextResponse.json(
         {
           success: false,
-          message: "Conversation ID is required.",
+          message: "Property ID is required.",
         },
         { status: 400 },
       );
@@ -224,14 +231,61 @@ export async function POST(request) {
     }
 
     // ==========================================================
-    // FIND CONVERSATION
+    // FIND OR CREATE CONVERSATION
     // ==========================================================
 
-    const conversation = await Conversation.findOne({
-      _id: conversationId,
-      client: session.user.id,
-      status: "active",
-    }).populate("property", "title");
+    let conversation;
+
+    if (conversationId) {
+      conversation = await Conversation.findOne({
+        _id: conversationId,
+        client: session.user.id,
+        status: "active",
+      }).populate("property", "title");
+    } else {
+      const property = await Property.findById(propertyId);
+
+      if (!property || property.status !== "available") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Property is unavailable.",
+          },
+          { status: 404 },
+        );
+      }
+
+      if (!property.assignedAgent) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "No agent is assigned to this property.",
+          },
+          { status: 400 },
+        );
+      }
+
+      conversation = await Conversation.findOneAndUpdate(
+        {
+          client: session.user.id,
+          agent: property.assignedAgent,
+          property: property._id,
+        },
+        {
+          $setOnInsert: {
+            client: session.user.id,
+            agent: property.assignedAgent,
+            property: property._id,
+            status: "active",
+          },
+        },
+        {
+          new: true,
+          upsert: true,
+          setDefaultsOnInsert: true,
+        },
+      ).populate("property", "title");
+    }
 
     if (!conversation) {
       return NextResponse.json(

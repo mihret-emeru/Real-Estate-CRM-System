@@ -23,6 +23,7 @@ import {
   FaCreditCard,
   FaBuilding,
   FaFileContract,
+  FaCalendarAlt,
 } from "react-icons/fa";
 
 const PropertyLocationView = dynamic(
@@ -41,6 +42,13 @@ export default function ClientPropertyDetailsPage() {
 
   const [requestOpen, setRequestOpen] = useState(false);
   const [requestSubmitting, setRequestSubmitting] = useState(false);
+
+  const [viewingOpen, setViewingOpen] = useState(false);
+  const [viewingSubmitting, setViewingSubmitting] = useState(false);
+  const [viewingDate, setViewingDate] = useState("");
+  const [viewingTime, setViewingTime] = useState("");
+  const [viewingMessage, setViewingMessage] = useState("");
+  const [viewingRequested, setViewingRequested] = useState(false);
 
   const [downPayment, setDownPayment] = useState("");
   const [installmentMonths, setInstallmentMonths] = useState("12");
@@ -160,6 +168,59 @@ export default function ClientPropertyDetailsPage() {
       });
     } finally {
       setRequestSubmitting(false);
+    }
+  }
+
+  async function handleViewingRequest(event) {
+    event.preventDefault();
+
+    if (!viewingDate || !viewingTime) {
+      setToast({
+        type: "error",
+        message: "Please select your preferred viewing date and time.",
+      });
+      return;
+    }
+
+    try {
+      setViewingSubmitting(true);
+
+      const response = await fetch("/api/client/viewing-requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          propertyId: property._id,
+          requestedDate: viewingDate,
+          requestedTime: viewingTime,
+          message: viewingMessage,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to submit viewing request.");
+      }
+
+      setViewingOpen(false);
+      setViewingDate("");
+      setViewingTime("");
+      setViewingMessage("");
+
+      setToast({
+        type: "success",
+        message: "Your property viewing request was submitted successfully.",
+      });
+    } catch (error) {
+      setToast({
+        type: "error",
+        message: error.message || "Failed to submit viewing request.",
+      });
+    } finally {
+      setViewingRequested(true);
+      setViewingSubmitting(false);
     }
   }
 
@@ -303,6 +364,110 @@ export default function ClientPropertyDetailsPage() {
           <h3>{property.parkingSpace ? "Yes" : "No"}</h3>
         </div>
       </div>
+
+      {/* Client Property Viewing Request */}
+      <section className="property-section client-viewing-section">
+        <div className="client-contract-heading">
+          <div>
+            <h2>
+              <FaCalendarAlt className="section-icon" />
+              Property Viewing
+            </h2>
+            <p>
+              Interested in this property? Request a viewing directly. Your
+              assigned agent will review your preferred date and time.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="client-request-contract-button"
+            disabled={
+              viewingRequested ||
+              property.status !== "available" ||
+              !property.assignedAgent
+            }
+            onClick={() => setViewingOpen((current) => !current)}
+          >
+            {viewingRequested
+              ? "Viewing Request Sent"
+              : viewingOpen
+                ? "Close Form"
+                : "Request Property Viewing"}
+          </button>
+        </div>
+
+        {!property.assignedAgent && (
+          <p className="client-contract-unavailable">
+            No agent is currently assigned to this property.
+          </p>
+        )}
+
+        {viewingOpen && property.status === "available" && (
+          <form
+            className="client-contract-form"
+            onSubmit={handleViewingRequest}
+          >
+            <h3>Request Your Property Viewing</h3>
+
+            <div className="client-contract-form-group">
+              <label htmlFor="viewingDate">Preferred Date</label>
+              <input
+                id="viewingDate"
+                type="date"
+                min={new Date().toLocaleDateString("en-CA")}
+                value={viewingDate}
+                onChange={(event) => setViewingDate(event.target.value)}
+                required
+              />
+            </div>
+
+            <div className="client-contract-form-group">
+              <label htmlFor="viewingTime">Preferred Time</label>
+              <input
+                id="viewingTime"
+                type="time"
+                value={viewingTime}
+                onChange={(event) => setViewingTime(event.target.value)}
+                required
+              />
+            </div>
+
+            <div className="client-contract-form-group">
+              <label htmlFor="viewingMessage">
+                Additional Message (Optional)
+              </label>
+              <textarea
+                id="viewingMessage"
+                rows="3"
+                maxLength="1000"
+                value={viewingMessage}
+                onChange={(event) => setViewingMessage(event.target.value)}
+                placeholder="Any additional information for the agent..."
+              />
+            </div>
+
+            <div className="client-contract-form-actions">
+              <button
+                type="button"
+                className="client-contract-cancel-button"
+                disabled={viewingSubmitting}
+                onClick={() => setViewingOpen(false)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="client-request-contract-button"
+                disabled={viewingSubmitting}
+              >
+                {viewingSubmitting ? "Submitting..." : "Submit Viewing Request"}
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
 
       {/* Client Contract Request */}
       <section className="property-section client-contract-section">
