@@ -61,59 +61,83 @@ export default function AddPropertyPage() {
   }
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchAgents() {
       try {
-        const response = await fetch("/api/agents");
+        const response = await fetch("/api/agents", {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch agents.");
+        }
+
         const data = await response.json();
 
         if (data.success) {
           setAgents(data.data);
         }
       } catch (error) {
-        console.error("Failed to fetch agents:", error);
+        if (error.name !== "AbortError") {
+          console.error("Failed to fetch agents:", error);
+        }
+      }
+    }
+
+    async function fetchPropertySettings() {
+      try {
+        const response = await fetch("/api/properties/settings", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to load property settings.");
+        }
+
+        const result = await response.json();
+
+        if (result.success && result.data) {
+          setFormData((prev) => ({
+            ...prev,
+            propertyType: result.data.defaultPropertyType,
+            status: result.data.defaultStatus,
+            currency: result.data.defaultCurrency,
+          }));
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Failed to load property settings:", error);
+        }
       }
     }
 
     fetchAgents();
+    fetchPropertySettings();
+
+    return () => controller.abort();
   }, []);
 
-  const fetchPropertySettings = async () => {
-    try {
-      const response = await fetch("/api/properties/settings");
-      const result = await response.json();
-
-      if (result.success && result.data) {
-        setFormData((prev) => ({
-          ...prev,
-          propertyType: result.data.defaultPropertyType,
-          status: result.data.defaultStatus,
-          currency: result.data.defaultCurrency,
-        }));
-      }
-    } catch (error) {
-      console.error("Failed to load property settings:", error);
-    }
-  };
-
-  fetchPropertySettings();
-
-  function handleImageChange(e) {
-    const files = Array.from(e.target.files);
-
-    setSelectedImages(files);
-
-    const previews = files.map((file) => URL.createObjectURL(file));
-
-    setImagePreview(previews);
-  }
-
+  // Handles changes to form fields
   function handleChange(e) {
     const { name, value } = e.target;
 
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
+  }
+  function handleImageChange(e) {
+    const files = Array.from(e.target.files);
+
+    if (files.length === 0) return;
+
+    setSelectedImages((prev) => [...prev, ...files]);
+
+    const previews = files.map((file) => URL.createObjectURL(file));
+
+    setImagePreview((prev) => [...prev, ...previews]);
   }
 
   async function handleSubmit(e) {

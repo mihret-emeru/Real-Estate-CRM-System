@@ -139,7 +139,12 @@ export default function PropertyDetailsPage() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to delete property.");
+        setToast({
+          type: "error",
+          message: data.message || "Failed to delete property.",
+        });
+
+        return false;
       }
 
       router.push("/manager/properties");

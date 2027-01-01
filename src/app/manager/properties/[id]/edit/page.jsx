@@ -203,8 +203,12 @@ export default function EditPropertyPage() {
 
       const data = await response.json();
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to update property.");
+      if (!response.ok) {
+        setToast({
+          message: data.message || "Failed to update property.",
+          type: "error",
+        });
+        return;
       }
 
       router.push(`/manager/properties/${id}`);
