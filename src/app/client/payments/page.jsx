@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import QRCode from "qrcode";
 import {
   FaMoneyBillWave,
   FaCheckCircle,
@@ -31,6 +32,10 @@ export default function ClientPaymentsPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [qrModal, setQrModal] = useState(null);
+  const [qrLoadingId, setQrLoadingId] = useState("");
+  const [qrError, setQrError] = useState("");
 
   useEffect(() => {
     async function fetchPayments() {
@@ -151,76 +156,153 @@ export default function ClientPaymentsPage() {
         return <FaMoneyBillWave />;
     }
   }
-  function renderPaymentCard(payment, displayNumber, isHistory = false) {
-    const isPayable =
-      payment.paymentStatus === "pending" ||
-      payment.paymentStatus === "overdue";
+  async function handleShowPaymentQR(payment) {
+    try {
+      setQrLoadingId(payment._id);
+      setQrError("");
 
+      const response = await fetch(
+        `/api/client/payments/${payment._id}/chapa/initialize`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success || !data.checkoutUrl) {
+        throw new Error(data.message || "Unable to generate payment QR code.");
+      }
+
+      const qrDataUrl = await QRCode.toDataURL(data.checkoutUrl, {
+        width: 280,
+        margin: 2,
+        errorCorrectionLevel: "H",
+      });
+
+      setQrModal({
+        image: qrDataUrl,
+        checkoutUrl: data.checkoutUrl,
+        installmentNumber: payment.installmentNumber,
+        propertyTitle: payment.property?.title || "Property",
+      });
+    } catch (error) {
+      setQrError(error.message || "Unable to generate QR code.");
+    } finally {
+      setQrLoadingId("");
+    }
+  }
+
+  function renderPaymentTable(paymentList, isHistory = false) {
     return (
-      <div
-        className={`payment-card ${isHistory ? "payment-card-history" : ""}`}
-        key={payment._id}
-      >
-        <div className="payment-card-main">
-          <div className="payment-installment">
-            <span>{isHistory ? "PAID PAYMENT" : "SCHEDULED INSTALLMENT"}</span>
-            <strong>#{displayNumber}</strong>
-          </div>
+      <div className="client-payment-table-container">
+        <table className="client-payment-table">
+          <thead>
+            <tr>
+              <th>Installment</th>
+              <th>Due Date</th>
+              <th>Expected</th>
+              <th>Paid</th>
+              <th>Penalty</th>
+              <th>Outstanding</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
 
-          <div className="payment-due-date">
-            <span>Due Date</span>
-            <strong>{formatDate(payment.dueDate)}</strong>
-          </div>
+          <tbody>
+            {paymentList.map((payment) => {
+              const isPayable = ["pending", "overdue"].includes(
+                payment.paymentStatus,
+              );
 
-          <div className="payment-amount">
-            <span>Amount</span>
-            <strong>
-              {formatAmount(payment.expectedAmount)}{" "}
-              {payment.property?.currency || "ETB"}
-            </strong>
-          </div>
+              return (
+                <tr key={payment._id}>
+                  <td>#{payment.installmentNumber}</td>
 
-          <div className={`payment-status ${payment.paymentStatus}`}>
-            {getStatusIcon(payment.paymentStatus)}
-            <span>{getStatusLabel(payment.paymentStatus)}</span>
-          </div>
+                  <td>{formatDate(payment.dueDate)}</td>
 
-          <div className="payment-card-actions">
-            <Link
-              href={`/client/payments/${payment._id}`}
-              className="payment-view-btn"
-            >
-              View
-            </Link>
+                  <td>
+                    {formatAmount(payment.expectedAmount)}{" "}
+                    {payment.property?.currency || "ETB"}
+                  </td>
 
-            {isPayable && (
-              <Link
-                href={`/client/payments/${payment._id}`}
-                className="payment-pay-btn"
-              >
-                Pay Now
-              </Link>
-            )}
-          </div>
-        </div>
+                  <td>
+                    {formatAmount(payment.paidAmount)}{" "}
+                    {payment.property?.currency || "ETB"}
+                  </td>
 
-        {payment.paymentStatus === "pending_verification" && (
-          <div className="payment-info-message">
-            Your receipt is waiting for manager verification.
-          </div>
-        )}
+                  <td>
+                    {formatAmount(payment.penaltyAmount)}{" "}
+                    {payment.property?.currency || "ETB"}
+                  </td>
 
-        {payment.paymentStatus === "review_required" && (
-          <div className="payment-info-message review">
-            This payment requires additional manager verification.
-          </div>
-        )}
+                  <td>
+                    <strong>
+                      {formatAmount(payment.outstandingAmount)}{" "}
+                      {payment.property?.currency || "ETB"}
+                    </strong>
+                  </td>
 
-        {payment.paymentStatus === "rejected" && (
-          <div className="payment-info-message rejected">
-            This payment was rejected. Please review and submit again.
-          </div>
-        )}
+                  <td>
+                    <span className={`payment-status ${payment.paymentStatus}`}>
+                      {getStatusIcon(payment.paymentStatus)}
+                      {getStatusLabel(payment.paymentStatus)}
+                    </span>
+
+                    {payment.daysOverdue > 0 && !isHistory && (
+                      <small className="payment-overdue-days">
+                        {payment.daysOverdue} days overdue
+                      </small>
+                    )}
+                  </td>
+
+                  <td>
+                    <div className="client-payment-actions">
+                      <Link
+                        href={`/client/payments/${payment._id}`}
+                        className="payment-view-btn"
+                      >
+                        View
+                      </Link>
+
+                      {isPayable && (
+                        <>
+                          <Link
+                            href={`/client/payments/${payment._id}`}
+                            className="payment-pay-btn"
+                          >
+                            Pay Now
+                          </Link>
+
+                          {payment.canPay && (
+                            <button
+                              type="button"
+                              className="payment-qr-btn"
+                              onClick={() => handleShowPaymentQR(payment)}
+                              disabled={qrLoadingId === payment._id}
+                            >
+                              {qrLoadingId === payment._id
+                                ? "Generating..."
+                                : "QR Code"}
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    {isPayable && !payment.canPay && (
+                      <small className="payment-restricted-note">
+                        Manager authorization required
+                      </small>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     );
   }
@@ -412,9 +494,7 @@ export default function ClientPaymentsPage() {
                       </div>
 
                       <div className="payment-list">
-                        {scheduledPayments.map((payment, index) =>
-                          renderPaymentCard(payment, index + 1),
-                        )}
+                        {renderPaymentTable(scheduledPayments)}
                       </div>
                     </div>
                   )}
@@ -427,13 +507,7 @@ export default function ClientPaymentsPage() {
                       </div>
 
                       <div className="payment-list">
-                        {paidPayments.map((payment) =>
-                          renderPaymentCard(
-                            payment,
-                            payment.installmentNumber,
-                            true,
-                          ),
-                        )}
+                        {renderPaymentTable(paidPayments, true)}
                       </div>
                     </div>
                   )}
@@ -443,6 +517,52 @@ export default function ClientPaymentsPage() {
           </div>
         )}
       </section>
+      {qrError && (
+        <div className="payment-qr-error">
+          {qrError}
+          <button type="button" onClick={() => setQrError("")}>
+            Close
+          </button>
+        </div>
+      )}
+
+      {qrModal && (
+        <div className="payment-qr-overlay" onClick={() => setQrModal(null)}>
+          <div
+            className="payment-qr-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="payment-qr-close"
+              onClick={() => setQrModal(null)}
+              aria-label="Close QR code"
+            >
+              ×
+            </button>
+
+            <span>SCAN TO PAY</span>
+            <h2>{qrModal.propertyTitle}</h2>
+            <p>Installment #{qrModal.installmentNumber}</p>
+
+            <img src={qrModal.image} alt="Chapa payment QR code" />
+
+            <p className="payment-qr-instruction">
+              Scan this QR code with your phone to open the secure Chapa
+              checkout.
+            </p>
+
+            <a
+              href={qrModal.checkoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="payment-qr-open-link"
+            >
+              Open Chapa Checkout
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
