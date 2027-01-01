@@ -785,7 +785,7 @@
 
 .client-payment-table-container {
   width: 100%;
-  overflow-x: auto;
+  overflow-x: visible;
   border: 1px solid #e8e1d5;
   border-radius: 12px;
   background: #fffdf9;
@@ -793,8 +793,25 @@
 
 .client-payment-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 13px;
+}
+
+.client-payment-table th,
+.client-payment-table td {
+  padding: 14px 9px;
+  text-align: left;
+  border-bottom: 1px solid #eeeae4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.client-payment-table th {
+  background: #f4f1e9;
+  color: #526457;
+  font-weight: 700;
 }
 
 .client-payment-table thead {
@@ -1131,4 +1148,85 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+/* FIX: Payment tables should use the full available width */
+.property-payment-group .payment-list {
+  display: block !important;
+  width: 100%;
+}
+
+.payment-subsection,
+.payment-subsection .payment-list,
+.client-payment-table-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.client-payment-table-container {
+  overflow-x: visible;
+}
+
+.client-payment-table {
+  width: 100%;
+  min-width: 0 !important;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.client-payment-table th,
+.client-payment-table td {
+  padding: 14px 10px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.client-payment-table th:nth-child(1) {
+  width: 8%;
+}
+.client-payment-table th:nth-child(2) {
+  width: 11%;
+}
+.client-payment-table th:nth-child(3) {
+  width: 12%;
+}
+.client-payment-table th:nth-child(4) {
+  width: 10%;
+}
+.client-payment-table th:nth-child(5) {
+  width: 10%;
+}
+.client-payment-table th:nth-child(6) {
+  width: 13%;
+}
+.client-payment-table th:nth-child(7) {
+  width: 13%;
+}
+.client-payment-table th:nth-child(8) {
+  width: 23%;
+}
+
+.client-payment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.client-payment-actions a,
+.client-payment-actions button {
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  .client-payment-table-container {
+    overflow-x: auto;
+  }
+
+  .client-payment-table {
+    min-width: 900px !important;
+  }
 }
