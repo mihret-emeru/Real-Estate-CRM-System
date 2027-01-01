@@ -410,3 +410,145 @@
     width: 100%;
   }
 }
+
+/* =========================================
+   CLIENT VIEWING & CONTRACT REQUEST SECTIONS
+========================================= */
+
+.client-viewing-section,
+.client-contract-section {
+  background: linear-gradient(135deg, #fffdf8 0%, #f8f5ec 100%);
+  border: 1px solid #e7dcc2;
+  border-left: 3px solid #c6a45b;
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 14px rgba(76, 83, 62, 0.045);
+}
+
+/* Section heading */
+.client-viewing-section .client-contract-heading,
+.client-contract-section .client-contract-heading {
+  align-items: center;
+  gap: 18px;
+}
+
+.client-viewing-section .client-contract-heading h2,
+.client-contract-section .client-contract-heading h2 {
+  font-size: 17px;
+  font-weight: 650;
+  color: #344b3b;
+  margin-bottom: 7px;
+  letter-spacing: -0.2px;
+}
+
+.client-viewing-section .client-contract-heading p,
+.client-contract-section .client-contract-heading p {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #777365;
+  max-width: 540px;
+  margin: 0;
+}
+
+/* Gold section icons */
+.client-viewing-section .section-icon,
+.client-contract-section .section-icon {
+  color: #b18b42;
+  margin-right: 9px;
+  font-size: 15px;
+}
+
+/* Request buttons */
+.client-viewing-section .client-request-contract-button,
+.client-contract-section .client-request-contract-button {
+  background: linear-gradient(135deg, #b99750, #967438);
+  color: #fff;
+  border: 1px solid #b99750;
+  border-radius: 8px;
+  padding: 10px 17px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  box-shadow: 0 3px 8px rgba(150, 116, 56, 0.15);
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.client-viewing-section .client-request-contract-button:hover:not(:disabled),
+.client-contract-section .client-request-contract-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a88743, #80622e);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(150, 116, 56, 0.22);
+}
+
+/* Disabled / request sent */
+.client-viewing-section .client-request-contract-button:disabled,
+.client-contract-section .client-request-contract-button:disabled {
+  background: #e9e2d3;
+  color: #81765f;
+  border-color: #d9c9a8;
+  box-shadow: none;
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+/* Form heading */
+.client-viewing-section .client-contract-form h3,
+.client-contract-section .client-contract-form h3 {
+  font-size: 15px;
+  color: #344b3b;
+  margin-bottom: 16px;
+}
+
+/* Form labels and fields */
+.client-viewing-section .client-contract-form label,
+.client-contract-section .client-contract-form label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555b4b;
+}
+
+.client-viewing-section .client-contract-form input,
+.client-viewing-section .client-contract-form textarea,
+.client-contract-section .client-contract-form input,
+.client-contract-section .client-contract-form textarea {
+  font-size: 12.5px;
+  border: 1px solid #ded5c2;
+  border-radius: 7px;
+}
+
+.client-viewing-section .client-contract-form input:focus,
+.client-viewing-section .client-contract-form textarea:focus,
+.client-contract-section .client-contract-form input:focus,
+.client-contract-section .client-contract-form textarea:focus {
+  border-color: #b99750;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(185, 151, 80, 0.12);
+}
+
+/* Unavailable message */
+.client-viewing-section .client-contract-unavailable {
+  font-size: 12px;
+  color: #947b4c;
+  margin-top: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .client-viewing-section,
+  .client-contract-section {
+    padding: 16px;
+  }
+
+  .client-viewing-section .client-contract-heading,
+  .client-contract-section .client-contract-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .client-viewing-section .client-request-contract-button,
+  .client-contract-section .client-request-contract-button {
+    width: 100%;
+  }
+}

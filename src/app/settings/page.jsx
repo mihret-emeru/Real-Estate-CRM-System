@@ -2,9 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaBell, FaPalette, FaUser } from "react-icons/fa";
+import {
+  FaBell,
+  FaPalette,
+  FaUser,
+  FaLock,
+  FaEye,
+  FaEyeSlash,
+} from "react-icons/fa";
 import BackLink from "@/components/common/BackLink";
 import CustomDropdown from "@/components/common/CustomDropdown";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
 import "@/styles/settings.css";
 
 const DEFAULT_SETTINGS = {
@@ -19,6 +27,19 @@ export default function SettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("success");
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
+
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -120,10 +141,47 @@ export default function SettingsPage() {
     }
   };
 
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
+
+    if (isChangingPassword) return;
+
+    setIsChangingPassword(true);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(passwordData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to change password.");
+      }
+
+      setPasswordData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+
+      setMessage(result.message);
+      setMessageType("success");
+    } catch (error) {
+      setMessage(error.message || "Unable to change password.");
+      setMessageType("error");
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
   if (!isLoaded) {
     return (
       <main className="settings-page">
-        <p>Loading settings...</p>
+        <LoadingSpinner message="Loading settings..." />
       </main>
     );
   }
@@ -222,6 +280,90 @@ export default function SettingsPage() {
         <Link href="/profile" className="settings-profile-link">
           Manage My Profile
         </Link>
+      </section>
+      <section className="settings-card">
+        <div className="settings-section-heading">
+          <FaLock />
+          <div>
+            <h2>Security & Password</h2>
+            <p>Update your password to keep your account secure.</p>
+          </div>
+        </div>
+
+        <form className="password-form" onSubmit={handleChangePassword}>
+          {[
+            {
+              key: "currentPassword",
+              label: "Current Password",
+              visibility: "current",
+            },
+            {
+              key: "newPassword",
+              label: "New Password",
+              visibility: "new",
+            },
+            {
+              key: "confirmPassword",
+              label: "Confirm New Password",
+              visibility: "confirm",
+            },
+          ].map((field) => (
+            <div className="settings-field password-field" key={field.key}>
+              <label htmlFor={field.key}>{field.label}</label>
+
+              <div className="password-input-wrapper">
+                <input
+                  id={field.key}
+                  type={showPasswords[field.visibility] ? "text" : "password"}
+                  value={passwordData[field.key]}
+                  onChange={(event) =>
+                    setPasswordData((previous) => ({
+                      ...previous,
+                      [field.key]: event.target.value,
+                    }))
+                  }
+                  placeholder={`Enter ${field.label.toLowerCase()}`}
+                  required
+                  autoComplete={
+                    field.key === "currentPassword"
+                      ? "current-password"
+                      : "new-password"
+                  }
+                />
+
+                <button
+                  type="button"
+                  className="password-visibility-button"
+                  onClick={() =>
+                    setShowPasswords((previous) => ({
+                      ...previous,
+                      [field.visibility]: !previous[field.visibility],
+                    }))
+                  }
+                  aria-label={
+                    showPasswords[field.visibility]
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                >
+                  {showPasswords[field.visibility] ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+            </div>
+          ))}
+
+          <p className="password-hint">
+            Your new password must contain at least 8 characters.
+          </p>
+
+          <button
+            type="submit"
+            className="change-password-button"
+            disabled={isChangingPassword}
+          >
+            {isChangingPassword ? "Updating Password..." : "Change Password"}
+          </button>
+        </form>
       </section>
 
       <div className="settings-actions">

@@ -7,6 +7,7 @@ import connectDB from "@/lib/mongodb";
 import Payment from "@/models/Payment";
 import Contract from "@/models/Contract";
 import { checkOverduePayment } from "@/utils/checkOverduePayments";
+import { getPaymentRestriction } from "@/utils/paymentAuthorization";
 
 export async function GET() {
   try {
@@ -66,7 +67,21 @@ export async function GET() {
         payment.paymentStatus = currentStatus;
       }
 
-      return payment;
+      const restriction = getPaymentRestriction({
+        ...payment.toObject(),
+        paymentStatus: currentStatus,
+      });
+
+      return {
+        ...payment.toObject(),
+        paymentStatus: currentStatus,
+        daysOverdue: restriction.daysOverdue,
+        penaltyAmount: restriction.penaltyAmount,
+        penaltyApplied: restriction.penaltyApplied,
+        outstandingAmount: restriction.outstanding,
+        canPay: restriction.canPay,
+        paymentRestricted: restriction.restricted,
+      };
     });
 
     /*
@@ -82,7 +97,14 @@ export async function GET() {
       0,
     );
 
-    const outstandingBalance = Math.max(totalExpected - totalPaid, 0);
+    const outstandingBalance = updatedPayments.reduce(
+      (total, payment) => total + Number(payment.outstandingAmount || 0),
+      0,
+    );
+    const totalPenalties = updatedPayments.reduce(
+      (total, payment) => total + Number(payment.penaltyAmount || 0),
+      0,
+    );
 
     const totalPayments = updatedPayments.length;
 
@@ -126,6 +148,7 @@ export async function GET() {
           totalExpected,
           totalPaid,
           outstandingBalance,
+          totalPenalties,
           totalPayments,
           paidPayments,
           pendingPayments,

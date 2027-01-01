@@ -481,3 +481,121 @@ html[data-theme="dark"] .settings-success {
   color: #a52a2a;
   font-size: 14px;
 }
+/* ================================
+   Change Password
+================================ */
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 520px;
+}
+
+.password-field {
+  max-width: 100%;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding: 12px 44px 12px 14px;
+  color: #354238;
+  background: #fbfcf9;
+  border: 1px solid #dfe5da;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.password-input-wrapper input:focus {
+  border-color: #829984;
+  box-shadow: 0 0 0 3px rgba(130, 153, 132, 0.13);
+}
+
+.password-visibility-button {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  color: #718873;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.password-visibility-button:hover {
+  color: #354d39;
+}
+
+.password-hint {
+  margin: -5px 0 0;
+  color: #858b83;
+  font-size: 12px;
+}
+
+.change-password-button {
+  align-self: flex-start;
+  padding: 12px 20px;
+  color: #fff;
+  background: #718873;
+  border: 1px solid #718873;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.change-password-button:hover:not(:disabled) {
+  background: #5e755f;
+}
+
+.change-password-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dark Mode */
+
+html[data-theme="dark"] .password-input-wrapper input {
+  color: #fff;
+  background: #303b32;
+  border-color: #586b5a;
+}
+
+html[data-theme="dark"] .password-input-wrapper input::placeholder {
+  color: #b1bbb1;
+}
+
+html[data-theme="dark"] .password-visibility-button {
+  color: #c1d9c0;
+}
+
+html[data-theme="dark"] .password-hint {
+  color: #c5cec4;
+}
+
+html[data-theme="dark"] .change-password-button {
+  color: #fff;
+  background: #617c63;
+  border-color: #617c63;
+}
+
+@media (max-width: 768px) {
+  .change-password-button {
+    width: 100%;
+  }
+}
