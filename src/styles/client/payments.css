@@ -1210,14 +1210,57 @@
 
 .client-payment-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 5px;
+  width: max-content;
+  max-width: 100%;
 }
 
 .client-payment-actions a,
 .client-payment-actions button {
-  padding: 7px 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  height: 34px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.client-payment-table th:nth-child(8) {
+  width: 27%;
+}
+
+.client-payment-table th:nth-child(1) {
+  width: 7%;
+}
+.client-payment-table th:nth-child(2) {
+  width: 10%;
+}
+.client-payment-table th:nth-child(3) {
+  width: 11%;
+}
+.client-payment-table th:nth-child(4) {
+  width: 9%;
+}
+.client-payment-table th:nth-child(5) {
+  width: 9%;
+}
+.client-payment-table th:nth-child(6) {
+  width: 12%;
+}
+.client-payment-table th:nth-child(7) {
+  width: 15%;
+}
+
+.payment-qr-btn {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 8px;
   font-size: 11px;
 }
 
@@ -1229,4 +1272,109 @@
   .client-payment-table {
     min-width: 900px !important;
   }
+}
+/* =========================================
+   PROPERTY PAYMENT HEADER - REDESIGNED
+========================================= */
+
+.property-payment-header {
+  position: relative;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  background: linear-gradient(110deg, #30483c, #426451);
+  border: none;
+  border-left: 5px solid #c5a45e;
+  border-radius: 12px;
+  box-shadow: 0 5px 16px rgba(48, 72, 60, 0.12);
+}
+
+.property-payment-header h3 {
+  color: #fffdf8;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.property-payment-header p {
+  display: inline-flex;
+  align-items: center;
+  margin: 7px 0 0;
+  color: #e2e8df;
+  font-size: 12px;
+}
+
+/* =========================================
+   INSTALLMENT TABLE - REDESIGNED
+========================================= */
+
+.client-payment-table-container {
+  border: 1px solid #ded8ca;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 4px 15px rgba(48, 72, 60, 0.06);
+}
+
+.client-payment-table thead th {
+  background: #e9e5d9;
+  color: #344b3d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  border-bottom: 2px solid #c5a45e;
+  padding: 16px 10px;
+}
+
+.client-payment-table tbody td {
+  padding: 15px 10px;
+  color: #454c47;
+  border-bottom: 1px solid #eee9df;
+  transition: background 0.2s ease;
+}
+
+.client-payment-table tbody tr:nth-child(even) {
+  background: #faf8f2;
+}
+
+.client-payment-table tbody tr:hover {
+  background: #f1f3ec;
+}
+
+/* Paid installments */
+.client-payment-table tbody tr.payment-row-paid {
+  background: #edf5ee;
+}
+
+.client-payment-table tbody tr.payment-row-paid:hover {
+  background: #e3efe5;
+}
+
+.client-payment-table tbody tr.payment-row-paid td {
+  color: #45634d;
+}
+
+/* Paid label in first column */
+.client-payment-table tbody tr.payment-row-paid td:first-child {
+  font-weight: 800;
+  color: #39704c;
+}
+
+/* Status badges */
+.client-payment-table .payment-status.paid {
+  background: #dcecdf;
+  color: #347047;
+  border: 1px solid #c4ddc9;
+}
+
+.client-payment-table .payment-status.pending {
+  background: #fff1d5;
+  color: #916c26;
+  border: 1px solid #ead7aa;
+}
+
+.client-payment-table .payment-status.overdue {
+  background: #fbe6e2;
+  color: #a34e47;
+  border: 1px solid #edc7c1;
 }

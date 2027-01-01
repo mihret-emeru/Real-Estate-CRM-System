@@ -218,8 +218,17 @@ export default function ClientPaymentsPage() {
               );
 
               return (
-                <tr key={payment._id}>
-                  <td>#{payment.installmentNumber}</td>
+                <tr
+                  key={payment._id}
+                  className={
+                    payment.paymentStatus === "paid" ? "payment-row-paid" : ""
+                  }
+                >
+                  <td>
+                    {payment.paymentStatus === "paid"
+                      ? "Paid"
+                      : `#${payment.installmentNumber}`}
+                  </td>
 
                   <td>{formatDate(payment.dueDate)}</td>
 
@@ -251,11 +260,12 @@ export default function ClientPaymentsPage() {
                       {getStatusLabel(payment.paymentStatus)}
                     </span>
 
-                    {payment.daysOverdue > 0 && !isHistory && (
-                      <small className="payment-overdue-days">
-                        {payment.daysOverdue} days overdue
-                      </small>
-                    )}
+                    {payment.paymentStatus !== "paid" &&
+                      payment.daysOverdue > 0 && (
+                        <small className="payment-overdue-days">
+                          {payment.daysOverdue} days overdue
+                        </small>
+                      )}
                   </td>
 
                   <td>
@@ -462,52 +472,32 @@ export default function ClientPaymentsPage() {
         ) : (
           <div className="property-payment-groups">
             {Object.entries(groupedPayments).map(([propertyId, group]) => {
-              const sortedPayments = [...group.payments].sort(
-                (a, b) => new Date(a.dueDate) - new Date(b.dueDate),
-              );
-
-              const paidPayments = sortedPayments.filter(
-                (payment) => payment.paymentStatus === "paid",
-              );
-
-              const scheduledPayments = sortedPayments.filter(
-                (payment) => payment.paymentStatus !== "paid",
-              );
+              const sortedPayments = group.payments
+                .filter(
+                  (payment) =>
+                    String(payment.paymentStatus || "").toLowerCase() !==
+                    "superseded",
+                )
+                .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
               return (
                 <section className="property-payment-group" key={propertyId}>
                   <div className="property-payment-header">
                     <div>
                       <h3>{group.title}</h3>
-                      <p>
-                        {scheduledPayments.length} scheduled ·{" "}
-                        {paidPayments.length} paid
-                      </p>
+                      <p>{sortedPayments.length} installments</p>
                     </div>
                   </div>
 
-                  {scheduledPayments.length > 0 && (
+                  {sortedPayments.length > 0 && (
                     <div className="payment-subsection">
                       <div className="payment-subsection-header">
-                        <h4>Current Payment Schedule</h4>
-                        <span>{scheduledPayments.length} remaining</span>
+                        <h4>Installment Payments</h4>
+                        <span>{sortedPayments.length} installments</span>
                       </div>
 
                       <div className="payment-list">
-                        {renderPaymentTable(scheduledPayments)}
-                      </div>
-                    </div>
-                  )}
-
-                  {paidPayments.length > 0 && (
-                    <div className="payment-subsection payment-history-section">
-                      <div className="payment-subsection-header">
-                        <h4>Payment History</h4>
-                        <span>{paidPayments.length} completed</span>
-                      </div>
-
-                      <div className="payment-list">
-                        {renderPaymentTable(paidPayments, true)}
+                        {renderPaymentTable(sortedPayments)}
                       </div>
                     </div>
                   )}

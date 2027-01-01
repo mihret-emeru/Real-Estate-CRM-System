@@ -77,6 +77,26 @@ export default function AddPropertyPage() {
     fetchAgents();
   }, []);
 
+  const fetchPropertySettings = async () => {
+    try {
+      const response = await fetch("/api/properties/settings");
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        setFormData((prev) => ({
+          ...prev,
+          propertyType: result.data.defaultPropertyType,
+          status: result.data.defaultStatus,
+          currency: result.data.defaultCurrency,
+        }));
+      }
+    } catch (error) {
+      console.error("Failed to load property settings:", error);
+    }
+  };
+
+  fetchPropertySettings();
+
   function handleImageChange(e) {
     const files = Array.from(e.target.files);
 
@@ -158,8 +178,12 @@ export default function AddPropertyPage() {
 
       const data = await response.json();
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to create property.");
+      if (!response.ok) {
+        setToast({
+          message: data.message || "Unable to create property.",
+          type: "error",
+        });
+        return;
       }
 
       setRedirectUrl("/manager/properties");

@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongodb";
 import Property from "@/models/Property";
 import User from "@/models/User";
 import { createNotification } from "@/utils/createNotification";
+import { getPropertySettings } from "@/lib/propertySettings";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { createAuditLog } from "@/lib/auditLog";
@@ -110,17 +111,70 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     await connectDB();
+
     const session = await getServerSession(authOptions);
+
+    if (!session?.user || !["admin", "manager"].includes(session.user.role)) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401, headers: corsHeaders },
+      );
+    }
+
+    const settings = await getPropertySettings();
+
+    if (
+      session.user.role === "manager" &&
+      !settings.propertyManagementEnabled
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Property management is currently disabled by the Admin.",
+        },
+        { status: 403, headers: corsHeaders },
+      );
+    }
+
+    if (session.user.role === "manager" && !settings.allowNewListings) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Creating new property listings is currently disabled.",
+        },
+        { status: 403, headers: corsHeaders },
+      );
+    }
 
     const body = await request.json();
 
-    const property = await Property.create(body);
+    if (
+      settings.requireImages &&
+      (!Array.isArray(body.images) || body.images.length === 0)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "At least one property image is required.",
+        },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+
+    const propertyData = {
+      ...body,
+      propertyType: body.propertyType || settings.defaultPropertyType,
+      status: body.status || settings.defaultStatus,
+      currency: body.currency || settings.defaultCurrency,
+    };
+
+    const property = await Property.create(propertyData);
 
     await createAuditLog({
       action: "created",
       module: "properties",
       description: `Property ${property.title} was created.`,
-      user: session?.user?.id || null,
+      user: session.user.id,
       targetId: property._id,
       targetModel: "Property",
       metadata: {
@@ -132,7 +186,6 @@ export async function POST(request) {
       request,
     });
 
-    // Notify the assigned agent when a property is created.
     if (property.assignedAgent) {
       try {
         const agent = await User.findOne({
@@ -173,10 +226,7 @@ export async function POST(request) {
         success: true,
         data: populatedProperty,
       },
-      {
-        status: 201,
-        headers: corsHeaders,
-      },
+      { status: 201, headers: corsHeaders },
     );
   } catch (error) {
     console.error("Create property error:", error);
@@ -186,10 +236,7 @@ export async function POST(request) {
         success: false,
         message: error.message,
       },
-      {
-        status: 400,
-        headers: corsHeaders,
-      },
+      { status: 400, headers: corsHeaders },
     );
   }
 }
